@@ -1,0 +1,30 @@
+# Secrets, auth & Antigravity private state
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*oauth*
+*credentials*
+*secret*
+config.json
+jetski-standalone-oauth-token
+settings.json
+
+# Local caches, backups & runtime artifacts
+cache/
+backups/
+*.tar.gz
+*.zip
+.antigravity-dev-kit-manifest.json
+.antigravity-dev-kit-backups/
+
+# Python / Node / OS clutter
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+node_modules/
+.DS_Store
+Thumbs.db

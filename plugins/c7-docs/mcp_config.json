@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "c7": {
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${CONTEXT7_API_KEY}"
+      },
+      "variables": [
+        {
+          "name": "CONTEXT7_API_KEY",
+          "title": "Context7 API Key",
+          "description": "Free API key from context7.com/dashboard (1,000 req/month)."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "c7-docs",
+  "displayName": "Context7 Docs (On-Demand)",
+  "version": "1.0.0",
+  "description": "Version-specific library documentation via Context7 Streamable HTTP MCP (disabled by default).",
+  "disabled": true
+}

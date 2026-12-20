@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-20",
+  "thirdPartyPlugins": [
+    {
+      "id": "superpowers",
+      "repo": "https://github.com/obra/superpowers.git",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "targetPlugin": "superpowers",
+      "mode": "plugin_skills_only",
+      "sourceSubdir": "skills",
+      "notes": "Installs 15 skills without hooks/ to avoid nested SessionStart bootstrap issues."
+    }
+  ],
+  "thirdPartyCoreDevItems": [
+    {
+      "id": "ui-ux-pro-max",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+      "commit": "527fd5e888f929b0b58473136ae25a95c82d700e",
+      "license": "MIT",
+      "kind": "skill",
+      "sourceCandidates": [
+        ".claude/skills/ui-ux-pro-max",
+        "src/ui-ux-pro-max",
+        "skills/ui-ux-pro-max"
+      ],
+      "targetName": "ui-ux-pro-max"
+    },
+    {
+      "id": "impeccable",
+      "repo": "https://github.com/pbakaus/impeccable.git",
+      "commit": "637e3adaa1adc72a38bbb80c82e1f200f239ceec",
+      "license": "Apache-2.0",
+      "kind": "skill_impeccable_md_only",
+      "sourceSubdir": ".agents/skills/impeccable",
+      "targetName": "impeccable"
+    },
+    {
+      "id": "webapp-testing",
+      "repo": "https://github.com/anthropics/skills.git",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0",
+      "kind": "skill",
+      "sourceCandidates": [
+        "skills/webapp-testing"
+      ],
+      "targetName": "webapp-testing"
+    },
+    {
+      "id": "stop-slop",
+      "repo": "https://github.com/hardikpandya/stop-slop.git",
+      "commit": "8da1f030185bdfe8471220585162991eaeb970e9",
+      "license": "MIT",
+      "kind": "skill_stop_slop",
+      "sourceSubdir": ".",
+      "targetName": "stop-slop"
+    },
+    {
+      "id": "animate",
+      "repo": "https://github.com/emilkowalski/skills.git",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT",
+      "kind": "skill",
+      "sourceCandidates": [
+        "skills/animate"
+      ],
+      "targetName": "animate"
+    },
+    {
+      "id": "animation-performance",
+      "repo": "https://github.com/emilkowalski/skills.git",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT",
+      "kind": "skill",
+      "sourceCandidates": [
+        "skills/animation-performance"
+      ],
+      "targetName": "animation-performance"
+    },
+    {
+      "id": "code-simplifier",
+      "repo": "https://github.com/anthropics/claude-plugins-official.git",
+      "commit": "03ee161f621d745fa84a4b88e935cebdbf446fd3",
+      "license": "Apache-2.0",
+      "kind": "agent_code_simplifier",
+      "sourceFile": "plugins/code-simplifier/agents/code-simplifier.md",
+      "targetName": "code-simplifier.md"
+    }
+  ],
+  "externalTools": [
+    {
+      "id": "codebase-memory-mcp",
+      "repo": "https://github.com/DeusData/codebase-memory-mcp",
+      "version": "v0.13.0",
+      "license": "MIT",
+      "linuxAmd64TarSha256": "599b1acb8330842e7a696265e33fbf00b9a251a52feb7e95fbb8fc84c9d20b89"
+    },
+    {
+      "id": "repomix-docker",
+      "image": "ghcr.io/yamadashy/repomix@sha256:136d5d58386b1f9190ba53e1dc4c0c00978e51c7dd5cc3fe3629602ea9bd6006",
+      "license": "MIT"
+    },
+    {
+      "id": "osv-scanner",
+      "repo": "https://github.com/google/osv-scanner",
+      "version": "v2.7.1",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "gitleaks",
+      "repo": "https://github.com/gitleaks/gitleaks",
+      "version": "v8.30.1",
+      "license": "MIT"
+    },
+    {
+      "id": "ruff",
+      "repo": "https://github.com/astral-sh/ruff",
+      "version": "0.17.7",
+      "license": "MIT"
+    }
+  ]
+}

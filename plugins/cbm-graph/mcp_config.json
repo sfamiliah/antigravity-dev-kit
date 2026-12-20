@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cbm": {
+      "command": "codebase-memory-mcp",
+      "args": []
+    }
+  }
+}

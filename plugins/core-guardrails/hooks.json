@@ -1,0 +1,30 @@
+{
+  "global-safety-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|.*(?:ctx_execute|ctx_batch|eval_code|execute_code|execute_command|execute_shell|run_code|run_command|run_shell|browser_evaluate).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/safety-gate.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "global-post-edit-check": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/post-edit-check.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

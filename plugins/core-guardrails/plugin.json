@@ -1,0 +1,6 @@
+{
+  "name": "core-guardrails",
+  "displayName": "Core Guardrails",
+  "version": "1.3.0",
+  "description": "Reglas base de ingeniería, hook PreToolUse de bloqueo destructivo y hook PostToolUse ligero de validación sintáctica/lint."
+}
