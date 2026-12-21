@@ -14,9 +14,9 @@ Ejecuta verificaciones **reales y deterministas** antes de publicar una web en p
 - En entorno staging/producción (con permiso de red), verificar HTTPS y redirección HTTP->HTTPS + cabeceras (`Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`) con `curl -sI`.
 
 ## Gate 1 — Comprobación estática determinista (offline en sandbox)
-Ejecuta sobre el directorio de build (`dist/`, `out/`, `.next/`, `public/`):
+Ejecuta [scripts/prelaunch_check.py](./scripts/prelaunch_check.py) sobre el directorio de build (`dist/`, `out/`, `.next/`, `public/`):
 ```bash
-python3 ~/.gemini/config/plugins/core-dev-skills/skills/web-launch-audit/scripts/prelaunch_check.py <ruta_build>
+python3 <ruta_a_esta_skill>/scripts/prelaunch_check.py <ruta_build>
 ```
 Corrige cada hallazgo: `<title>` único (sin `Vite App`/`Home`/`Document`), `meta description`, etiquetas Open Graph (`og:*`), `<link rel="icon">`, `sitemap.xml`, atributos `alt` en `<img>`, enlaces vacíos/`href="#"` y placeholders (`lorem ipsum`, `example.com`, teléfonos ficticios, `TODO`).
 

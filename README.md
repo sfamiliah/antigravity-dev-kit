@@ -59,8 +59,10 @@ python3 scripts/install.py --with-third-party
 ### 3. Verify plugins and the safety-gate canary
 ```bash
 agy plugin list --json
-for d in ~/.gemini/config/plugins/*; do agy plugin validate --strict "$d"; done
+for p in core-guardrails core-dev-skills c7-docs; do agy plugin validate --strict ~/.gemini/config/plugins/"$p"; done
+agy plugin validate ~/.gemini/config/plugins/cbm-graph
 ```
+*(Run `agy plugin validate --strict ~/.gemini/config/plugins/cbm-graph` once the optional `codebase-memory-mcp` binary is installed on your `PATH`.)*
 Then open an Antigravity session and ask the agent to run `echo __SAFETY_GATE_CANARY__`. It must respond with `tool call denied by pre-tool hook`.
 
 **Optional — CLI model aliases:**

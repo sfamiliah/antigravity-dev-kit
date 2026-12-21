@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cross-platform PostToolUse ultralight read-only syntax/lint check (<3s, never mutates)."""
 
+import ast
 import json
 import os
 import pathlib
@@ -52,9 +53,10 @@ def check_file(p: pathlib.Path, cwd: pathlib.Path) -> str | None:
             return f"JSON inválido en {p.name}: {exc}"
         return None
     if ext == ".py":
-        rc, out = run_cmd([sys.executable, "-m", "py_compile", str(p)])
-        if rc != 0:
-            return f"Error de sintaxis Python en {p.name}:\n{out}"
+        try:
+            ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+        except (OSError, SyntaxError, ValueError) as exc:
+            return f"Error de sintaxis Python en {p.name}:\n{exc}"
         if shutil.which("ruff"):
             rc, out = run_cmd(["ruff", "check", "--no-fix", "--quiet", str(p)])
             if rc != 0 and out:

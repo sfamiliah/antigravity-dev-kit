@@ -16,7 +16,6 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLUGINS_SRC = REPO_ROOT / "plugins"
 LOCK_FILE = REPO_ROOT / "dependencies.lock.json"
 MANAGED_PLUGINS = ["core-guardrails", "core-dev-skills", "c7-docs", "cbm-graph"]
-DISABLED_BY_DEFAULT = ["c7-docs", "cbm-graph"]
 
 FORBIDDEN_UNICODE = {
     0x200B, 0x200C, 0x200D, 0x200E, 0x200F,
@@ -275,11 +274,8 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
     }
     manifest_path.write_text(json.dumps(manifest_data, indent=2) + "\n", encoding="utf-8")
 
-    # Disable on-demand MCPs via official CLI only when installing to default global directory
-    if plugins_dir.resolve() == default_plugins_dir().resolve() and shutil.which("agy"):
-        for mcp_plugin in DISABLED_BY_DEFAULT:
-            subprocess.run(["agy", "plugin", "disable", mcp_plugin], check=False, capture_output=True)
-
+    # On-demand MCPs (c7-docs, cbm-graph) already ship with "disabled": true in plugin.json;
+    # avoid mutating config.json with `agy plugin disable` so `--uninstall` stays completely clean.
     print(f"Instalación completada en: {plugins_dir}")
     if initial_backup:
         print(f"Backup previo guardado en: {initial_backup}")
