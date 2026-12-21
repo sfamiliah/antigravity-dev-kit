@@ -200,9 +200,87 @@ def test_install_roundtrip() -> None:
     print("[PASS] install.py (--skip-plugins, reinstall, atomic uninstall 0600)")
 
 
+def test_model_advisor() -> None:
+    ma = str(REPO / "plugins/core-guardrails/scripts/model-advisor.py")
+
+    def run_ma(payload: dict) -> dict:
+        r = subprocess.run(
+            [sys.executable, ma],
+            input=json.dumps(payload),
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        return json.loads(r.stdout)
+
+    # 1. Must stay silent when invocationNum > 0
+    assert run_ma({"invocationNum": 1, "modelName": "gemini-4-hydrogen-xhigh", "lastUserInput": "Diseña la arquitectura completa de autenticación"}) == {}
+    # 2. Hydrogen XHigh anti-pattern -> user_markdown with empty systemMessage (0 model tokens)
+    out_xh = run_ma({"invocationNum": 0, "modelName": "gemini-4-hydrogen-xhigh", "lastUserInput": "Hola, revisa este archivo"})
+    step = out_xh["injectSteps"][0]["systemMessage"]
+    assert step["systemMessage"] == ""
+    assert "Neon (Medium)" in step["metadata"]["user_markdown"]
+    # 3. Hydrogen on heavy architecture/security task -> recommends Neon High / Carbon / Orchestrator
+    out_heavy = run_ma({"invocationNum": 0, "modelName": "gemini-4-hydrogen-medium", "lastUserInput": "Diseña la arquitectura de seguridad y autenticación RBAC"})
+    assert "Neon (High)" in out_heavy["injectSteps"][0]["systemMessage"]["metadata"]["user_markdown"]
+    # 4. Carbon / Neon High on trivial summary -> recommends lighter model
+    out_light = run_ma({"invocationNum": 0, "modelName": "gemini-4-carbon-high", "lastUserInput": "Resume este texto largo en cinco puntos claros"})
+    assert "Hydrogen" in out_light["injectSteps"][0]["systemMessage"]["metadata"]["user_markdown"]
+    # 5. Well-matched model -> silent
+    assert run_ma({"invocationNum": 0, "modelName": "gemini-4-neon-medium", "lastUserInput": "Implementa un endpoint REST con validación"}) == {}
+    # 6. Short follow-up -> silent
+    assert run_ma({"invocationNum": 0, "modelName": "gemini-4-hydrogen-medium", "lastUserInput": "sigue"}) == {}
+    # 7. Orchestrator -> silent
+    assert run_ma({"invocationNum": 0, "modelName": "gemini-pro-orchestrator-neon", "lastUserInput": "Diseña la arquitectura completa"}) == {}
+    print("[PASS] model-advisor.py (7/7, 0 model tokens)")
+
+
+def test_dev_flow_gate() -> None:
+    gate = str(REPO / "plugins/core-guardrails/scripts/dev-flow-gate.py")
+
+    def run_gate(payload: dict) -> dict:
+        r = subprocess.run(
+            [sys.executable, gate],
+            input=json.dumps(payload),
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        return json.loads(r.stdout)
+
+    with tempfile.TemporaryDirectory() as d:
+        dp = pathlib.Path(d)
+        subprocess.run(["git", "init", "-q", d], check=True)
+        bad_py = dp / "broken.py"
+        bad_py.write_text("def oops(:\n  pass\n", encoding="utf-8")
+
+        # 1. Without .agy-dev-mode marker -> allow immediately
+        assert run_gate({"terminationReason": "NO_TOOL_CALL", "continuationActive": False, "executionNum": 0, "cwd": d})["decision"] == "allow"
+
+        # 2. With .agy-dev-mode + broken Python -> continue with diagnostic, zero __pycache__
+        (dp / ".agy-dev-mode").write_text("", encoding="utf-8")
+        out_bad = run_gate({"terminationReason": "NO_TOOL_CALL", "continuationActive": False, "executionNum": 0, "cwd": d})
+        assert out_bad["decision"] == "continue"
+        assert "SyntaxError" in out_bad["reason"]
+        assert not (dp / "__pycache__").exists()
+
+        # 3. Anti-loop: continuationActive=True -> allow even if still broken
+        assert run_gate({"terminationReason": "NO_TOOL_CALL", "continuationActive": True, "executionNum": 1, "cwd": d})["decision"] == "allow"
+
+        # 4. Non-normal terminationReason -> allow
+        assert run_gate({"terminationReason": "USER_CANCELED", "continuationActive": False, "executionNum": 0, "cwd": d})["decision"] == "allow"
+
+        # 5. Fixed Python -> allow
+        bad_py.write_text("x = 42\n", encoding="utf-8")
+        assert run_gate({"terminationReason": "NO_TOOL_CALL", "continuationActive": False, "executionNum": 0, "cwd": d})["decision"] == "allow"
+    print("[PASS] dev-flow-gate.py (5/5, opt-in + anti-loop + zero __pycache__)")
+
+
 def main() -> None:
     test_safety_gate()
     test_post_edit_check()
+    test_model_advisor()
+    test_dev_flow_gate()
     test_install_roundtrip()
 
 

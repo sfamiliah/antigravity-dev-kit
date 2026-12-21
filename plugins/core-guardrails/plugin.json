@@ -1,6 +1,6 @@
 {
   "name": "core-guardrails",
   "displayName": "Core Guardrails",
-  "version": "1.4.0",
-  "description": "Reglas base de ingeniería, hook PreToolUse unificado (bloqueo destructivo, protección de secretos/claves/.env y MCPs de ejecución) y hook PostToolUse ligero de validación sintáctica/lint."
+  "version": "1.5.0",
+  "description": "Reglas base de ingeniería, hook PreToolUse unificado (bloqueo destructivo, secretos/claves/.env y MCPs), PostToolUse read-only, asesor PreInvocation de modelo (0 tokens) y gate Stop opt-in (.agy-dev-mode)."
 }

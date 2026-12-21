@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.2.0] - 2026-12-21
+
+### Añadido
+- **`core-dev-skills` (`dev-flow`, `v2.3.0`):** nueva skill bajo demanda que orquesta el flujo completo de desarrollo (aislamiento en worktree → planificación → TDD → verificación real → `code-simplifier` → `review-diff` → `security-review`/`web-launch-audit`), con recomendación de modelo por fase y protocolo para modo autónomo (`/goal` + Remote Control móvil).
+- **`core-guardrails` (`model-advisor.py`, `v1.5.0`):** hook `PreInvocation` ligero (`invocationNum == 0`, **0 tokens al modelo** vía `metadata.user_markdown`) que avisa discretamente al usuario ante desajustes claros entre `modelName` y la tarea.
+- **`core-guardrails` (`dev-flow-gate.py`, `v1.5.0`):** hook `Stop` opt-in y de solo lectura (solo activo cuando existe el marcador pasivo `.agy-dev-mode` en el workspace, con protección anti-bucle vía `continuationActive`) que impide cerrar si hay errores de sintaxis Python/JSON/Bash o de `ruff` en archivos modificados.
+- **`docs/autonomous-and-mobile.md`:** guía paso a paso para activar Remote Control nativo (app móvil/QR y navegador con notificaciones push) y ejecutar sesiones autónomas seguras con `/goal`, `dev-flow` y `safety-gate.py`.
+- **`scripts/test-kit.py`:** añadidos tests deterministas para `model-advisor.py` (7/7) y `dev-flow-gate.py` (5/5).
+
 ## [1.1.1] - 2026-12-21
 
 ### Corregido

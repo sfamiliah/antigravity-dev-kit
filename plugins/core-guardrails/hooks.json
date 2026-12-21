@@ -26,5 +26,23 @@
         ]
       }
     ]
+  },
+  "global-model-advisor": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/model-advisor.py",
+        "timeout": 3
+      }
+    ]
+  },
+  "global-dev-flow-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/dev-flow-gate.py",
+        "timeout": 5
+      }
+    ]
   }
 }

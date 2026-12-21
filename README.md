@@ -12,12 +12,13 @@ A minimal, secure, and portable development environment for **Google Antigravity
 
 | Plugin / Folder | Loading | Purpose |
 | :--- | :--- | :--- |
-| **`plugins/core-guardrails`** | Always on | Core engineering rules (`AGENTS.md`, < 4 KB), unified `PreToolUse` hook (`safety-gate.py`) blocking destructive commands, secret/key/``.env`` leaks (`read_file`/`view_file`/`run_command`), and MCP execution bypasses, plus read-only `PostToolUse` hook (`post-edit-check.py`). |
-| **`plugins/core-dev-skills`** | On demand | First-party skills: `security-review` (OWASP + offline `gitleaks`/`osv-scanner`/`ruff`), `web-launch-audit` (Spain/EU pre-launch audit + `prelaunch_check.py`), `review-diff` (YAGNI pre-commit diff audit), and `evolve-skill` (evidence-gated skill refinement). |
+| **`plugins/core-guardrails`** | Always on | Core engineering rules (`AGENTS.md`, ~4 KB), unified `PreToolUse` (`safety-gate.py`), read-only `PostToolUse` (`post-edit-check.py`), 0-token `PreInvocation` model advisor (`model-advisor.py`), and opt-in `Stop` gate (`dev-flow-gate.py`, active only with `.agy-dev-mode`). |
+| **`plugins/core-dev-skills`** | On demand | First-party skills: `dev-flow` (full development & autonomous mode), `security-review` (OWASP + offline `gitleaks`/`osv-scanner`/`ruff`), `web-launch-audit` (Spain/EU pre-launch audit + `prelaunch_check.py`), `review-diff` (YAGNI pre-commit diff audit), and `evolve-skill` (evidence-gated skill refinement). |
 | **`plugins/c7-docs`** | Disabled (`disabled: true`) | Streamable HTTP MCP for Context7 (version-specific library docs; bring your own `CONTEXT7_API_KEY` in the UI). |
 | **`plugins/cbm-graph`** | Disabled (`disabled: true`) | Local MCP for `codebase-memory-mcp` (only for monorepos >10,000 files; no invasive hooks). |
 | **`scripts/`** | Manual | Idempotent installer/uninstaller (`install.py`), offline self-test suite (`test-kit.py`), CLI model profile aliases (`agy-profiles.sh` / `.ps1`), air-gapped Docker wrapper for `repomix`, and offline OSV DB updater. |
 | **`docs/model-routing.md`** | Reference | Model selection guide and routing matrix (37 task types, in Spanish). |
+| **`docs/autonomous-and-mobile.md`** | Reference | Autonomous mode (`/goal` + `dev-flow` + `.agy-dev-mode`) and mobile Remote Control setup guide (in Spanish). |
 
 Compatible third-party skills (MIT / Apache-2.0: `superpowers`, `ui-ux-pro-max`, `impeccable`, `webapp-testing`, `code-simplifier`, `stop-slop`, `animate`, `animation-performance`) are **not vendored inside this repository**. They are pinned by exact commit SHA in [DEPENDENCIES.md](DEPENDENCIES.md) and [dependencies.lock.json](dependencies.lock.json) and can be installed automatically via `--with-third-party`.
 

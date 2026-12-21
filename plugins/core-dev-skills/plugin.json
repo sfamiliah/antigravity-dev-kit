@@ -1,6 +1,6 @@
 {
   "name": "core-dev-skills",
   "displayName": "Core Dev Skills",
-  "version": "2.2.0",
-  "description": "Audited development skills for offline security review, Spain/EU pre-launch web auditing, YAGNI diff review, evidence-gated skill evolution, and optional pinned third-party skills."
+  "version": "2.3.0",
+  "description": "Audited development skills: dev-flow (full development & autonomous mode), offline security review, Spain/EU pre-launch web audit, YAGNI diff review, evidence-gated skill evolution, and optional pinned third-party skills."
 }
