@@ -240,9 +240,9 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
 
     plugins_dir.mkdir(parents=True, exist_ok=True)
 
-    # Preserve original pre-kit backup across idempotent re-runs
-    if prev_manifest and prev_manifest.get("initialBackup"):
-        initial_backup = prev_manifest["initialBackup"]
+    # Preserve original pre-kit backup state (including None on clean installs) across re-runs
+    if prev_manifest is not None:
+        initial_backup = prev_manifest.get("initialBackup")
         initial_preexisting = prev_manifest.get("preexistingPlugins", [])
     else:
         bkp = create_backup(plugins_dir, target_plugins, backup_dir, prefix="initial-pre-kit")
@@ -266,16 +266,38 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
     if with_third_party:
         installed.extend(install_third_party(plugins_dir))
 
+    # Ensure on-demand MCP plugins start disabled in Antigravity without leaving uninstall residue
+    config_path = plugins_dir.parent / "config.json"
+    if prev_manifest and "configJsonPreexisted" in prev_manifest:
+        config_preexisted = bool(prev_manifest["configJsonPreexisted"])
+        disabled_by_kit: list[str] = list(prev_manifest.get("disabledByKit", []))
+    else:
+        config_preexisted = config_path.is_file()
+        disabled_by_kit = []
+
+    if shutil.which("agy") and plugins_dir.resolve() == default_plugins_dir().resolve():
+        existing_cfg_plugins: dict = {}
+        if config_path.is_file():
+            try:
+                existing_cfg_plugins = json.loads(config_path.read_text(encoding="utf-8")).get("plugins", {})
+            except (json.JSONDecodeError, OSError):
+                existing_cfg_plugins = {}
+        for opt_mcp in ("c7-docs", "cbm-graph"):
+            if opt_mcp not in existing_cfg_plugins or opt_mcp in disabled_by_kit:
+                res = subprocess.run(["agy", "plugin", "disable", opt_mcp], check=False, capture_output=True, text=True)
+                if res.returncode == 0 and opt_mcp not in disabled_by_kit:
+                    disabled_by_kit.append(opt_mcp)
+
     manifest_data = {
         "installedPlugins": sorted(set(installed)),
         "preexistingPlugins": sorted(set(initial_preexisting)),
         "initialBackup": initial_backup,
+        "disabledByKit": sorted(set(disabled_by_kit)),
+        "configJsonPreexisted": config_preexisted,
         "updatedAtUtc": datetime.datetime.now(datetime.UTC).isoformat(),
     }
     manifest_path.write_text(json.dumps(manifest_data, indent=2) + "\n", encoding="utf-8")
 
-    # On-demand MCPs (c7-docs, cbm-graph) already ship with "disabled": true in plugin.json;
-    # avoid mutating config.json with `agy plugin disable` so `--uninstall` stays completely clean.
     print(f"Instalación completada en: {plugins_dir}")
     if initial_backup:
         print(f"Backup previo guardado en: {initial_backup}")
@@ -321,6 +343,23 @@ def do_uninstall(plugins_dir: pathlib.Path, assume_yes: bool, dry_run: bool) -> 
                         raise RuntimeError(f"Ruta insegura en backup: {member.name}")
                 tf.extractall(path=plugins_dir)
         print(f"Configuración original restaurada desde: {initial_backup}")
+
+    disabled_by_kit = data.get("disabledByKit", [])
+    config_path = plugins_dir.parent / "config.json"
+    if disabled_by_kit and config_path.is_file():
+        try:
+            cfg = json.loads(config_path.read_text(encoding="utf-8"))
+            if isinstance(cfg, dict) and isinstance(cfg.get("plugins"), dict):
+                for opt_mcp in disabled_by_kit:
+                    cfg["plugins"].pop(opt_mcp, None)
+                if not cfg["plugins"]:
+                    cfg.pop("plugins", None)
+                if not cfg and not data.get("configJsonPreexisted", True):
+                    config_path.unlink()
+                else:
+                    config_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+        except (json.JSONDecodeError, OSError):
+            pass
 
     manifest_path.unlink()
     print("Desinstalación completada.")
