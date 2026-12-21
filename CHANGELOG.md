@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.1.1] - 2026-12-21
+
+### Corregido
+- **`core-guardrails` (`safety-gate.py`):** cerrado bypass en comandos con `.ssh/id_ecdsa`/`.ssh/id_dsa` (rutas relativas), soporte de separadores shell sin espacio tras `.env` (`cat .env|grep`, `cat .env;echo`), y exclusión de claves públicas `.pub` para evitar falsos positivos al leer `id_*.pub`.
+- **`scripts/test-kit.py`:** añadidos 5 tests de regresión para claves `id_ecdsa`, claves públicas `.pub` y separadores sin espacio tras `.env` (57/57 casos en `safety-gate.py`).
+
 ## [1.1.0] - 2026-12-21
 
 ### Añadido

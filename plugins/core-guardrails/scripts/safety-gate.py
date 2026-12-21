@@ -25,7 +25,7 @@ SAFE_ENV_BASENAMES = {
 }
 
 DENY_PATH_PATTERNS = [
-    r"(?:^|/)\.ssh/(?:id_[^/]+|[^/]+\.pem)$",
+    r"(?:^|/)\.ssh/(?:id_[^/]+(?<!\.pub)|[^/]+\.pem)$",
     r"\.(?:pem|key|p12|pfx)$",
     r"(?:^|/)\.claude_env$",
     r"(?:^|/)\.aws/credentials$",
@@ -80,7 +80,7 @@ DENY_CMD_PATTERNS = [
         "Acceso por shell a credenciales/claves bloqueado.",
     ),
     (
-        r"(?:^|[\s'\"/=])(?:\.ssh/id_|id_ed25519|id_rsa|\.claude_env|\.aws/credentials|\.netrc)(?:$|[\s'\"/])",
+        r"(?:^|[\s'\"/=])(?:\.ssh/id_[^/\s'\"|;&>]+(?<!\.pub)|(?:id_ed25519|id_rsa|id_ecdsa|id_dsa)(?!\.pub)|\.claude_env|\.aws/credentials|\.netrc)(?:$|[\s'\"/|;&>])",
         "Acceso por shell a claves privadas o credenciales sensibles bloqueado.",
     ),
     (
@@ -101,7 +101,7 @@ ASK_CMD_PATTERNS = [
 ]
 
 ENV_READ_CMD_RE = re.compile(
-    r"\b(?:cat|head|tail|less|more|sed|awk|grep|bat|nl|strings|base64)\b[^\n]*(?:^|[\s'\"/<])(?:\./)?\.env(?:\.[a-z0-9_.-]+)?(?:$|[\s'\"])",
+    r"\b(?:cat|head|tail|less|more|sed|awk|grep|bat|nl|strings|base64)\b[^\n]*(?:^|[\s'\"/<])(?:\./)?\.env(?:\.[a-z0-9_.-]+)?(?:$|[\s'\"|;&>])",
     re.IGNORECASE,
 )
 
