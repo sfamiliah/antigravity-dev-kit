@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.0.1] - 2026-12-21
+
+### Corregido
+- **`core-guardrails` (`safety-gate.py`):** añadido soporte de flags globales de Git (`-C`, `-c`, `--git-dir`, `--work-tree`, `--no-pager`) en `reset --hard`, `push --force`, `clean -f` y `push`; bloqueo de refspecs forzados (`+rama`), `chmod` recursivo en cualquier orden de argumentos, subrutas críticas bajo `/etc`, `/usr`, `/bin`, `/sbin`, `/boot`, `/root`, y uso de `force_ask` en lugar de `ask` para evitar caché de *Always Allow*.
+- **`core-guardrails` (`post-edit-check.py`):** sustituido `python3 -m py_compile` por `ast.parse()` en memoria para garantizar ejecución 100 % de solo lectura (sin crear `__pycache__/*.pyc`).
+- **`scripts/install.py`:** eliminada la llamada redundante a `agy plugin disable` sobre `c7-docs` y `cbm-graph` (ya declarados con `"disabled": true` en `plugin.json`) para evitar estado residual en `config.json` tras `--uninstall`.
+- **`core-dev-skills` (`web-launch-audit/SKILL.md`):** reemplazada la ruta absoluta de `prelaunch_check.py` por referencia relativa `./scripts/prelaunch_check.py` para soportar instalaciones con `--target-dir`.
+- **`core-guardrails` (`AGENTS.md`) y `README` (`README.md` / `README.es.md`):** aclarado que `code-simplifier` es opcional y ajustado el paso 3 de validación para ejecutar `--strict` sobre `core-guardrails`, `core-dev-skills` y `c7-docs`, y validación estándar en `cbm-graph` si falta `codebase-memory-mcp`.
+
 ## [1.0.0] - 2026-12-20
 
 ### Añadido
