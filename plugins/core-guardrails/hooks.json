@@ -2,7 +2,7 @@
   "global-safety-gate": {
     "PreToolUse": [
       {
-        "matcher": "run_command|.*(?:ctx_execute|ctx_batch|eval_code|execute_code|execute_command|execute_shell|run_code|run_command|run_shell|browser_evaluate).*",
+        "matcher": "read_file|view_file|run_command|.*(?:ctx_execute|ctx_batch|eval_code|execute_code|execute_command|execute_shell|run_code|run_command|run_shell|browser_evaluate).*",
         "hooks": [
           {
             "type": "command",

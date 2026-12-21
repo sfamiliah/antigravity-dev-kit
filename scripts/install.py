@@ -100,7 +100,18 @@ def git_clone_pinned(repo: str, commit: str, dest: pathlib.Path) -> None:
         raise RuntimeError(f"Commit mismatch for {repo}: expected {commit}, got {actual}")
 
 
-def install_third_party(plugins_dir: pathlib.Path) -> list[str]:
+def parse_csv_set(raw: str | None) -> set[str]:
+    """Parse a comma-separated CLI option into a clean set of names."""
+    if not raw:
+        return set()
+    return {part.strip() for part in raw.split(",") if part.strip()}
+
+
+def install_third_party(
+    plugins_dir: pathlib.Path,
+    skip_plugins: set[str],
+    skip_skills: set[str],
+) -> list[str]:
     """Fetch pinned third-party skills from dependencies.lock.json, audit Unicode, and install."""
     if not shutil.which("git"):
         raise RuntimeError("git es obligatorio para --with-third-party.")
@@ -122,6 +133,9 @@ def install_third_party(plugins_dir: pathlib.Path) -> list[str]:
 
         # 1. Third-party standalone plugins (superpowers without hooks/)
         for entry in lock.get("thirdPartyPlugins", []):
+            if entry["targetPlugin"] in skip_plugins or entry["id"] in skip_plugins:
+                print(f"  [skip] plugin {entry['targetPlugin']}")
+                continue
             repo_dir = get_repo(entry["repo"], entry["commit"])
             src_skills = repo_dir / entry["sourceSubdir"]
             if scan_unicode(src_skills):
@@ -131,6 +145,10 @@ def install_third_party(plugins_dir: pathlib.Path) -> list[str]:
                 shutil.rmtree(dst_plugin)
             dst_plugin.mkdir(parents=True)
             shutil.copytree(src_skills, dst_plugin / "skills")
+            for sk in skip_skills:
+                skipped_dir = dst_plugin / "skills" / sk
+                if skipped_dir.is_dir():
+                    shutil.rmtree(skipped_dir)
             manifest = {
                 "name": entry["targetPlugin"],
                 "displayName": "Superpowers",
@@ -141,8 +159,13 @@ def install_third_party(plugins_dir: pathlib.Path) -> list[str]:
             installed_extra_plugins.append(entry["targetPlugin"])
 
         # 2. Cherry-picked skills & agents into core-dev-skills
+        if "core-dev-skills" in skip_plugins:
+            return installed_extra_plugins
         cds_dir = plugins_dir / "core-dev-skills"
         for item in lock.get("thirdPartyCoreDevItems", []):
+            if item["id"] in skip_skills or item["targetName"] in skip_skills:
+                print(f"  [skip] skill/agent {item['id']}")
+                continue
             repo_dir = get_repo(item["repo"], item["commit"])
             kind = item["kind"]
             if kind == "skill":
@@ -216,14 +239,30 @@ def install_third_party(plugins_dir: pathlib.Path) -> list[str]:
     return installed_extra_plugins
 
 
-def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bool, dry_run: bool) -> int:
+def do_install(
+    plugins_dir: pathlib.Path,
+    with_third_party: bool,
+    assume_yes: bool,
+    dry_run: bool,
+    skip_plugins: set[str] | None = None,
+    skip_skills: set[str] | None = None,
+) -> int:
     """Install kit plugins idempotently with backup and overwrite confirmation."""
+    skip_plugins = set(skip_plugins or set())
+    skip_skills = set(skip_skills or set())
+    known_plugins = set(MANAGED_PLUGINS) | {"superpowers"}
+    unknown_plugins = sorted(skip_plugins - known_plugins)
+    if unknown_plugins:
+        print(f"[ERROR] Plugins desconocidos en --skip-plugins: {', '.join(unknown_plugins)}", file=sys.stderr)
+        return 2
+
     manifest_path = plugins_dir.parent / ".antigravity-dev-kit-manifest.json"
     backup_dir = plugins_dir.parent / ".antigravity-dev-kit-backups"
     prev_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else None
 
-    target_plugins = list(MANAGED_PLUGINS)
-    if with_third_party:
+    managed_to_install = [p for p in MANAGED_PLUGINS if p not in skip_plugins]
+    target_plugins = list(managed_to_install)
+    if with_third_party and "superpowers" not in skip_plugins:
         target_plugins.append("superpowers")
 
     collisions = [p for p in target_plugins if (plugins_dir / p).exists()]
@@ -235,7 +274,11 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
 
     if dry_run:
         print(f"[DRY-RUN] Destino: {plugins_dir}")
-        print(f"[DRY-RUN] Plugins a instalar: {', '.join(target_plugins)}")
+        print(f"[DRY-RUN] Plugins a instalar: {', '.join(target_plugins) if target_plugins else '(ninguno)'}")
+        if skip_plugins:
+            print(f"[DRY-RUN] Plugins omitidos: {', '.join(sorted(skip_plugins))}")
+        if skip_skills:
+            print(f"[DRY-RUN] Skills omitidas: {', '.join(sorted(skip_skills))}")
         return 0
 
     plugins_dir.mkdir(parents=True, exist_ok=True)
@@ -253,7 +296,7 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
     if collisions and prev_manifest:
         create_backup(plugins_dir, target_plugins, backup_dir, prefix="overwrite-backup")
 
-    for name in MANAGED_PLUGINS:
+    for name in managed_to_install:
         src = PLUGINS_SRC / name
         dst = plugins_dir / name
         if dst.exists():
@@ -262,10 +305,10 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
         if name == "core-guardrails":
             adapt_hooks_for_windows(dst / "hooks.json")
 
-    installed = list(MANAGED_PLUGINS)
+    installed = list(managed_to_install)
     if with_third_party:
-        installed.extend(install_third_party(plugins_dir))
-    elif prev_manifest:
+        installed.extend(install_third_party(plugins_dir, skip_plugins, skip_skills))
+    if prev_manifest:
         for prev_name in prev_manifest.get("installedPlugins", []):
             if prev_name not in installed and (plugins_dir / prev_name).exists():
                 installed.append(prev_name)
@@ -289,7 +332,7 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
             except (json.JSONDecodeError, OSError):
                 existing_cfg_plugins = {}
         for opt_mcp in ("c7-docs", "cbm-graph"):
-            if opt_mcp not in existing_cfg_plugins:
+            if opt_mcp in managed_to_install and opt_mcp not in existing_cfg_plugins:
                 res = subprocess.run(["agy", "plugin", "disable", opt_mcp], check=False, capture_output=True, text=True)
                 if res.returncode == 0 and opt_mcp not in disabled_by_kit:
                     disabled_by_kit.append(opt_mcp)
@@ -388,6 +431,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Instalador/desinstalador idempotente para Antigravity Dev Kit.")
     parser.add_argument("--target-dir", type=pathlib.Path, default=default_plugins_dir(), help="Directorio destino de plugins.")
     parser.add_argument("--with-third-party", action="store_true", help="Clonar y auditar skills de terceros fijadas en dependencies.lock.json.")
+    parser.add_argument("--skip-plugins", default="", help="Lista separada por comas de plugins a omitir (ej. cbm-graph,c7-docs).")
+    parser.add_argument("--skip-skills", default="", help="Lista separada por comas de skills/agentes de terceros a omitir (ej. animate).")
     parser.add_argument("--uninstall", action="store_true", help="Desinstalar el kit y restaurar el backup previo si existía.")
     parser.add_argument("--yes", "-y", action="store_true", help="No pedir confirmación interactiva.")
     parser.add_argument("--dry-run", action="store_true", help="Mostrar acciones sin modificar nada.")
@@ -395,7 +440,16 @@ def main() -> None:
 
     if args.uninstall:
         sys.exit(do_uninstall(args.target_dir, args.yes, args.dry_run))
-    sys.exit(do_install(args.target_dir, args.with_third_party, args.yes, args.dry_run))
+    sys.exit(
+        do_install(
+            args.target_dir,
+            args.with_third_party,
+            args.yes,
+            args.dry_run,
+            skip_plugins=parse_csv_set(args.skip_plugins),
+            skip_skills=parse_csv_set(args.skip_skills),
+        )
+    )
 
 
 if __name__ == "__main__":

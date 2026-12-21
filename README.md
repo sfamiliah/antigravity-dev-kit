@@ -12,8 +12,8 @@ A minimal, secure, and portable development environment for **Google Antigravity
 
 | Plugin / Folder | Loading | Purpose |
 | :--- | :--- | :--- |
-| **`plugins/core-guardrails`** | Always on | Core engineering rules (`AGENTS.md`, < 4 KB), `PreToolUse` hook (`safety-gate.py`) blocking destructive commands / credential leaks / MCP execution bypasses, and read-only `PostToolUse` hook (`post-edit-check.py`). |
-| **`plugins/core-dev-skills`** | On demand | First-party skills: `security-review` (OWASP + offline `gitleaks`/`osv-scanner`/`ruff`) and `web-launch-audit` (Spain/EU pre-launch audit + `prelaunch_check.py`). |
+| **`plugins/core-guardrails`** | Always on | Core engineering rules (`AGENTS.md`, < 4 KB), unified `PreToolUse` hook (`safety-gate.py`) blocking destructive commands, secret/key/``.env`` leaks (`read_file`/`view_file`/`run_command`), and MCP execution bypasses, plus read-only `PostToolUse` hook (`post-edit-check.py`). |
+| **`plugins/core-dev-skills`** | On demand | First-party skills: `security-review` (OWASP + offline `gitleaks`/`osv-scanner`/`ruff`), `web-launch-audit` (Spain/EU pre-launch audit + `prelaunch_check.py`), `review-diff` (YAGNI pre-commit diff audit), and `evolve-skill` (evidence-gated skill refinement). |
 | **`plugins/c7-docs`** | Disabled (`disabled: true`) | Streamable HTTP MCP for Context7 (version-specific library docs; bring your own `CONTEXT7_API_KEY` in the UI). |
 | **`plugins/cbm-graph`** | Disabled (`disabled: true`) | Local MCP for `codebase-memory-mcp` (only for monorepos >10,000 files; no invasive hooks). |
 | **`scripts/`** | Manual | Idempotent installer/uninstaller (`install.py`), CLI model profile aliases (`agy-profiles.sh` / `.ps1`), air-gapped Docker wrapper for `repomix`, and offline OSV DB updater. |
@@ -53,6 +53,9 @@ python3 scripts/install.py
 
 # Full environment (also clones, Unicode-audits, and installs pinned third-party skills):
 python3 scripts/install.py --with-third-party
+
+# Composable install (skip optional plugins or workspace-provided third-party skills):
+python3 scripts/install.py --with-third-party --skip-plugins cbm-graph --skip-skills animate
 ```
 *(On Windows PowerShell use `python scripts/install.py`.)*
 

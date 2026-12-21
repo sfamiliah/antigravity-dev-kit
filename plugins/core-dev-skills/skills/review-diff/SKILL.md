@@ -1,0 +1,21 @@
+---
+name: review-diff
+description: >-
+  Use when the user asks to review, audit, or sanity-check a git diff or pending
+  changes before committing (e.g., "revisa mi diff", "audita antes de commit",
+  "review-diff"). Focuses on YAGNI, simplicity, surgical scope, and verification.
+---
+
+# Auditoría Pre-Commit de Diff (YAGNI)
+
+Inspecciona los cambios pendientes en el repositorio actual y entrega una auditoría concisa orientada a simplicidad y rigor antes de hacer commit.
+
+## Protocolo
+1. Ejecuta `git status -sb` y revisa el diff real (`git diff --staged` y `git diff`; si no hay cambios locales, pregunta qué rango de commits revisar).
+2. Evalúa estrictamente cinco ejes:
+   - **Alcance quirúrgico:** cambios no relacionados con el objetivo, formateo accidental o ruido.
+   - **Simplicidad / YAGNI:** abstracciones prematuras, helpers de un solo uso, dependencias o código muerto innecesario.
+   - **Correctitud y casos borde:** errores lógicos, fugas de memoria/recursos, manejo de errores silencioso.
+   - **Seguridad:** secretos, `.env`, rutas absolutas personales o artefactos temporales colados.
+   - **Verificación:** confirma si los tests, compilación o linters aplicables se han ejecutado o qué comando falta correr.
+3. Responde con un bloque estructurado: **Veredicto** (`Listo` / `Ajustar antes de commit`), **Hallazgos priorizados** (`archivo:línea` + sugerencia mínima) y **Verificación pendiente**. No edites archivos salvo que el usuario lo pida.

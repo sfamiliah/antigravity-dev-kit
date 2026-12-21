@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.1.0] - 2026-12-21
+
+### Añadido
+- **`core-guardrails` (`safety-gate.py` `v1.4.0`):** protección unificada de secretos en un único proceso `PreToolUse` sobre `read_file`, `view_file` y `run_command` (`deny` en claves privadas `.ssh/id_*`, `*.pem`/`*.key`/`*.p12`/`*.pfx`, `.aws/credentials`, `.netrc`, `.claude_env`, `.gemini/*oauth*`; `force_ask` en `.env*`, `.claude.json`, `secrets.*`, `printenv`, `env` sin argumentos y lectura de `.env` por shell, excluyendo plantillas `.env.example`/`.sample`/`.template`/`.dist`).
+- **`core-dev-skills` (`v2.2.0`):** promovidas las skills genéricas `review-diff` (auditoría pre-commit YAGNI) y `evolve-skill` (evolución de skills gateada por evidencia).
+- **`scripts/install.py`:** flags componibles `--skip-plugins` (ej. `cbm-graph,c7-docs`) y `--skip-skills` (ej. `animate`) con validación de nombres y soporte completo en backup/reinstalación/`--uninstall`.
+- **`scripts/update-osv-db.sh`:** añadida semilla mínima `pom.xml` para cubrir vulnerabilidades offline de Maven/Java junto a PyPI y npm.
+- **`scripts/test-kit.py`:** suite determinista sin red (stdlib-only) que verifica `safety-gate.py`, `post-edit-check.py` (0 `__pycache__`) e `install.py`.
+
 ## [1.0.2] - 2026-12-21
 
 ### Corregido
