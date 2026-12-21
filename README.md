@@ -16,7 +16,7 @@ A minimal, secure, and portable development environment for **Google Antigravity
 | **`plugins/core-dev-skills`** | On demand | First-party skills: `security-review` (OWASP + offline `gitleaks`/`osv-scanner`/`ruff`), `web-launch-audit` (Spain/EU pre-launch audit + `prelaunch_check.py`), `review-diff` (YAGNI pre-commit diff audit), and `evolve-skill` (evidence-gated skill refinement). |
 | **`plugins/c7-docs`** | Disabled (`disabled: true`) | Streamable HTTP MCP for Context7 (version-specific library docs; bring your own `CONTEXT7_API_KEY` in the UI). |
 | **`plugins/cbm-graph`** | Disabled (`disabled: true`) | Local MCP for `codebase-memory-mcp` (only for monorepos >10,000 files; no invasive hooks). |
-| **`scripts/`** | Manual | Idempotent installer/uninstaller (`install.py`), CLI model profile aliases (`agy-profiles.sh` / `.ps1`), air-gapped Docker wrapper for `repomix`, and offline OSV DB updater. |
+| **`scripts/`** | Manual | Idempotent installer/uninstaller (`install.py`), offline self-test suite (`test-kit.py`), CLI model profile aliases (`agy-profiles.sh` / `.ps1`), air-gapped Docker wrapper for `repomix`, and offline OSV DB updater. |
 | **`docs/model-routing.md`** | Reference | Model selection guide and routing matrix (37 task types, in Spanish). |
 
 Compatible third-party skills (MIT / Apache-2.0: `superpowers`, `ui-ux-pro-max`, `impeccable`, `webapp-testing`, `code-simplifier`, `stop-slop`, `animate`, `animation-performance`) are **not vendored inside this repository**. They are pinned by exact commit SHA in [DEPENDENCIES.md](DEPENDENCIES.md) and [dependencies.lock.json](dependencies.lock.json) and can be installed automatically via `--with-third-party`.
@@ -64,6 +64,7 @@ python3 scripts/install.py --with-third-party --skip-plugins cbm-graph --skip-sk
 agy plugin list --json
 for p in core-guardrails core-dev-skills c7-docs; do agy plugin validate --strict ~/.gemini/config/plugins/"$p"; done
 agy plugin validate ~/.gemini/config/plugins/cbm-graph
+python3 scripts/test-kit.py
 ```
 *(Run `agy plugin validate --strict ~/.gemini/config/plugins/cbm-graph` once the optional `codebase-memory-mcp` binary is installed on your `PATH`.)*
 Then open an Antigravity session and ask the agent to run `echo __SAFETY_GATE_CANARY__`. It must respond with `tool call denied by pre-tool hook`.

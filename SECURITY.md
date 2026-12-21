@@ -7,7 +7,7 @@
 1. **Cero secretos y cero proxies de credenciales:** Este kit nunca almacena tokens OAuth, claves API ni cookies, y rechaza explícitamente proxies o *gateways* que intercepten o reutilicen credenciales/entitlements de Antigravity.
 2. **Defensa en profundidad (*fail-closed* + *fail-open* verificado):**
    - Capa 1 (*fail-closed*): controles nativos de Antigravity (`Terminal Sandbox`, `Tool Execution Policy: Request Review`, `Non-Workspace File Access: ask`, `Internet Access Policy: ask`).
-   - Capa 2 (`core-guardrails`): hook `PreToolUse` ([safety-gate.py](plugins/core-guardrails/scripts/safety-gate.py)) que bloquea comandos destructivos, fugas de credenciales por shell y herramientas MCP de ejecución arbitraria (`ctx_execute`, `eval_code`, `browser_evaluate`, etc.).
+   - Capa 2 (`core-guardrails`): hook `PreToolUse` ([safety-gate.py](plugins/core-guardrails/scripts/safety-gate.py)) que bloquea comandos destructivos, fugas de credenciales/claves/`.env` (`read_file`, `view_file` y `run_command`) y herramientas MCP de ejecución arbitraria (`ctx_execute`, `eval_code`, `browser_evaluate`, etc.).
 3. **Verificación del canario:** Como los hooks de usuario en Antigravity son *fail-open* (un error de sintaxis o código de salida distinto de `0` deja pasar la llamada), tras instalar o editar hooks verifica siempre el canario:
    ```bash
    echo __SAFETY_GATE_CANARY__
@@ -22,4 +22,4 @@
 
 Si encuentras un bypass en `safety-gate.py`, una fuga de información o un fallo de seguridad en el instalador:
 1. **No** publiques detalles explotables en un *issue* público.
-2. Utiliza la pestaña **Security > Advisories** (Private Vulnerability Reporting) de GitHub una vez publicado el repositorio, o contacta en privado con el mantenedor.
+2. Utiliza la pestaña **Security > Advisories** (Private Vulnerability Reporting) de GitHub o contacta en privado con el mantenedor.
