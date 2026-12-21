@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.2.2] - 2026-12-21
+
+### Corregido
+- **`core-guardrails` (`AGENTS.md`):** compactado por debajo de 4 KB (`< 4000` bytes) sin perder reglas.
+- **`core-guardrails` (`dev-flow-gate.py`):** añadido manejo seguro de `TimeoutExpired`/`OSError` en subprocesos y ejecución por lotes de `ruff` sobre todos los `.py` modificados en una única llamada.
+- **`scripts/install.py` y `scripts/test-kit.py`:** al reinstalar sin `--with-third-party`, se preservan las skills y agentes de terceros ya presentes dentro de `core-dev-skills/` (con test de regresión).
+
 ## [1.2.1] - 2026-12-21
 
 ### Cambiado

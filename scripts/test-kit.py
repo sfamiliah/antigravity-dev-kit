@@ -151,9 +151,13 @@ def test_install_roundtrip() -> None:
         assert (target / "c7-docs" / "plugin.json").is_file()
         assert not (target / "cbm-graph").exists(), "cbm-graph should have been skipped"
 
-        # 2. Simulate pre-installed third-party plugin + config.json
+        # 2. Simulate pre-installed third-party plugin + third-party items inside core-dev-skills + config.json
         (target / "superpowers").mkdir()
         (target / "superpowers" / "plugin.json").write_text('{"name":"superpowers"}\n', encoding="utf-8")
+        (target / "core-dev-skills" / "skills" / "stop-slop").mkdir(parents=True)
+        (target / "core-dev-skills" / "skills" / "stop-slop" / "SKILL.md").write_text("---\nname: stop-slop\n---\n", encoding="utf-8")
+        (target / "core-dev-skills" / "agents").mkdir(parents=True)
+        (target / "core-dev-skills" / "agents" / "code-simplifier.md").write_text("---\nname: code-simplifier\n---\n", encoding="utf-8")
         m = json.loads(manifest_path.read_text(encoding="utf-8"))
         m["installedPlugins"] = sorted(set(m["installedPlugins"] + ["superpowers"]))
         m["disabledByKit"] = ["c7-docs"]
@@ -164,7 +168,7 @@ def test_install_roundtrip() -> None:
             encoding="utf-8",
         )
 
-        # 3. Reinstall without --with-third-party: preserves superpowers and initialBackup=None
+        # 3. Reinstall without --with-third-party: preserves superpowers, core-dev-skills 3p items, and initialBackup=None
         subprocess.run(
             [sys.executable, inst, "--target-dir", str(target), "--skip-plugins", "cbm-graph", "--yes"],
             check=True,
@@ -174,6 +178,8 @@ def test_install_roundtrip() -> None:
         m2 = json.loads(manifest_path.read_text(encoding="utf-8"))
         assert "superpowers" in m2["installedPlugins"]
         assert m2["initialBackup"] is None
+        assert (target / "core-dev-skills" / "skills" / "stop-slop" / "SKILL.md").is_file()
+        assert (target / "core-dev-skills" / "agents" / "code-simplifier.md").is_file()
 
         # 4. Reject unknown --skip-plugins
         bad = subprocess.run(

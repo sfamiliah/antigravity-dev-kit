@@ -296,14 +296,42 @@ def do_install(
     if collisions and prev_manifest:
         create_backup(plugins_dir, target_plugins, backup_dir, prefix="overwrite-backup")
 
-    for name in managed_to_install:
-        src = PLUGINS_SRC / name
-        dst = plugins_dir / name
-        if dst.exists():
-            shutil.rmtree(dst)
-        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".ruff_cache"))
-        if name == "core-guardrails":
-            adapt_hooks_for_windows(dst / "hooks.json")
+    # When updating without --with-third-party, preserve third-party skills/agents inside core-dev-skills
+    preserved_cds_dir: tempfile.TemporaryDirectory[str] | None = None
+    if not with_third_party and "core-dev-skills" in managed_to_install:
+        existing_cds = plugins_dir / "core-dev-skills"
+        if existing_cds.is_dir():
+            first_party_skills = {p.name for p in (PLUGINS_SRC / "core-dev-skills" / "skills").iterdir() if p.is_dir()}
+            preserved_cds_dir = tempfile.TemporaryDirectory(prefix="agy-preserve-cds-")
+            p_root = pathlib.Path(preserved_cds_dir.name)
+            if (existing_cds / "skills").is_dir():
+                for sk_dir in (existing_cds / "skills").iterdir():
+                    if sk_dir.is_dir() and sk_dir.name not in first_party_skills:
+                        shutil.copytree(sk_dir, p_root / "skills" / sk_dir.name)
+            if (existing_cds / "agents").is_dir():
+                shutil.copytree(existing_cds / "agents", p_root / "agents")
+
+    try:
+        for name in managed_to_install:
+            src = PLUGINS_SRC / name
+            dst = plugins_dir / name
+            if dst.exists():
+                shutil.rmtree(dst)
+            shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".ruff_cache"))
+            if name == "core-guardrails":
+                adapt_hooks_for_windows(dst / "hooks.json")
+
+        if preserved_cds_dir is not None:
+            p_root = pathlib.Path(preserved_cds_dir.name)
+            dst_cds = plugins_dir / "core-dev-skills"
+            if (p_root / "skills").is_dir():
+                for sk_dir in (p_root / "skills").iterdir():
+                    shutil.copytree(sk_dir, dst_cds / "skills" / sk_dir.name)
+            if (p_root / "agents").is_dir():
+                shutil.copytree(p_root / "agents", dst_cds / "agents", dirs_exist_ok=True)
+    finally:
+        if preserved_cds_dir is not None:
+            preserved_cds_dir.cleanup()
 
     installed = list(managed_to_install)
     if with_third_party:

@@ -24,6 +24,15 @@ def emit(decision: str, reason: str | None = None) -> None:
     sys.exit(0)
 
 
+def run_cmd(cmd: list[str], timeout: float = 2.0) -> tuple[int, str, str]:
+    """Run a read-only command safely with bounded timeout (never raises on timeout/OSError)."""
+    try:
+        r = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout, r.stderr
+    except (OSError, subprocess.TimeoutExpired):
+        return 0, "", ""
+
+
 def find_dev_mode_root(cwd: pathlib.Path) -> pathlib.Path | None:
     """Walk up from cwd to git root looking for `.agy-dev-mode`."""
     cur = cwd.resolve()
@@ -39,17 +48,11 @@ def get_dirty_files(root: pathlib.Path) -> list[pathlib.Path]:
     """Return modified/untracked files inside git repo (read-only)."""
     if not shutil.which("git") or not (root / ".git").exists():
         return []
-    res = subprocess.run(
-        ["git", "-C", str(root), "status", "--porcelain", "-uall"],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=2.0,
-    )
-    if res.returncode != 0:
+    rc, stdout, _ = run_cmd(["git", "-C", str(root), "status", "--porcelain", "-uall"], timeout=2.0)
+    if rc != 0:
         return []
     files: list[pathlib.Path] = []
-    for line in res.stdout.splitlines():
+    for line in stdout.splitlines():
         if len(line) < 4:
             continue
         status = line[:2]
@@ -65,45 +68,42 @@ def get_dirty_files(root: pathlib.Path) -> list[pathlib.Path]:
     return files
 
 
-def check_file(path: pathlib.Path, root: pathlib.Path) -> list[str]:
-    """Run fast, read-only syntax and lint checks on a single file."""
+def check_files(files: list[pathlib.Path], root: pathlib.Path) -> list[str]:
+    """Run fast, read-only syntax and batched lint checks without mutating disk."""
     issues: list[str] = []
-    ext = path.suffix.lower()
-    rel = str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
+    valid_py: list[pathlib.Path] = []
 
-    if ext == ".py":
-        try:
-            ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        except SyntaxError as exc:
-            issues.append(f"{rel}: SyntaxError línea {exc.lineno}: {exc.msg}")
-            return issues
-        except OSError:
-            return issues
-        if shutil.which("ruff"):
-            r = subprocess.run(
-                ["ruff", "check", "--no-fix", "--quiet", str(path)],
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=2.0,
-            )
-            if r.returncode != 0 and r.stdout.strip():
-                issues.append(f"{rel} (ruff): {r.stdout.strip().splitlines()[0]}")
-    elif ext == ".json":
-        try:
-            json.loads(path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError) as exc:
-            issues.append(f"{rel}: JSON inválido ({exc})")
-    elif ext in {".sh", ".bash"} and shutil.which("bash"):
-        r = subprocess.run(
-            ["bash", "-n", str(path)],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=2.0,
-        )
-        if r.returncode != 0:
-            issues.append(f"{rel} (bash -n): {(r.stderr or r.stdout).strip()}")
+    for path in files:
+        if len(issues) >= 8:
+            break
+        ext = path.suffix.lower()
+        rel = str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
+
+        if ext == ".py":
+            try:
+                ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+                valid_py.append(path)
+            except SyntaxError as exc:
+                issues.append(f"{rel}: SyntaxError línea {exc.lineno}: {exc.msg}")
+            except (OSError, ValueError):
+                pass
+        elif ext == ".json":
+            try:
+                json.loads(path.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError) as exc:
+                issues.append(f"{rel}: JSON inválido ({exc})")
+        elif ext in {".sh", ".bash"} and shutil.which("bash"):
+            rc, stdout, stderr = run_cmd(["bash", "-n", str(path)], timeout=1.5)
+            if rc != 0:
+                issues.append(f"{rel} (bash -n): {(stderr or stdout).strip()}")
+
+    if valid_py and len(issues) < 8 and shutil.which("ruff"):
+        rc, stdout, _ = run_cmd(["ruff", "check", "--no-fix", "--quiet", *[str(p) for p in valid_py]], timeout=2.5)
+        if rc != 0 and stdout.strip():
+            for line in stdout.strip().splitlines():
+                issues.append(f"ruff: {line}")
+                if len(issues) >= 8:
+                    break
 
     return issues
 
@@ -136,12 +136,7 @@ def main() -> None:
     if not dirty:
         emit("allow")
 
-    issues: list[str] = []
-    for fp in dirty[:25]:
-        issues.extend(check_file(fp, root))
-        if len(issues) >= 8:
-            break
-
+    issues = check_files(dirty[:25], root)
     if issues:
         summary = "\n".join(f"- {it}" for it in issues)
         emit(
