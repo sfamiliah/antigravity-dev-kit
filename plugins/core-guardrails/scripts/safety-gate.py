@@ -21,7 +21,7 @@ GIT_PREFIX = (
 DENY_PATTERNS = [
     (r"__SAFETY_GATE_CANARY__", "Canario de seguridad activado (bloqueo verificado)."),
     (
-        r"\brm\s+[^\n]*(?:\s+(?:--\s+)?/(?:\s|$|\*)|\s+~(?:/\*|/?(?:\s|$))|\s+\$HOME(?:/\*|/?(?:\s|$))|\s+\.\.(?:/|\s|$)|\s+/(?:etc|usr|bin|sbin|boot|root)(?:/[^\s]*)?|\s+/(?:var|home|Users)(?:/\*|/?(?:\s|$))|\s+/(?:home|Users)/[^/\s]+(?:/\*|/?(?:\s|$)))",
+        r"\brm\s+[^\n]*(?:\s+[\"']?(?:--\s+)?/(?:\s|$|\*|[\"'])|\s+[\"']?~(?:/\*|/?(?:\s|$|[\"']))|\s+[\"']?\$HOME(?:/\*|/?(?:\s|$|[\"']))|\s+[\"']?\.\.(?:/|\s|$|[\"'])|\s+[\"']?/(?:etc|usr|bin|sbin|boot|root)(?:/[^\s\"']*)?|\s+[\"']?/(?:var|home|Users)(?:/\*|/?(?:\s|$|[\"']))|\s+[\"']?/(?:home|Users)/[^/\s\"']+(?:/\*|/?(?:\s|$|[\"'])))",
         "Borrado destructivo sobre ruta crítica bloqueado.",
     ),
     (
@@ -36,13 +36,13 @@ DENY_PATTERNS = [
         "chmod -R 777 bloqueado.",
     ),
     (
-        GIT_PREFIX + r"push\b[^\n]*(?:--force\b|--force-with-lease\b|-f\b|\s\+[a-zA-Z0-9._/-]+(?::[a-zA-Z0-9._/-]+)?(?:\s|$))",
+        GIT_PREFIX + r"push\b[^\n]*(?:--force\b|--force-with-lease\b|-f\b|\s[\"']?\+[a-zA-Z0-9._/-]+(?::[a-zA-Z0-9._/-]+)?[\"']?(?:\s|$))",
         "git push forzado bloqueado.",
     ),
     (GIT_PREFIX + r"reset\b[^\n]*--hard\b", "git reset --hard bloqueado."),
-    (GIT_PREFIX + r"clean\b[^\n]*\s-[a-zA-Z]*f", "git clean -f bloqueado."),
+    (GIT_PREFIX + r"clean\b[^\n]*\s(?:-[a-zA-Z]*f|--force\b)", "git clean -f bloqueado."),
     (
-        r"\b(?:curl|wget|irm|Invoke-RestMethod|Invoke-WebRequest)\b[^\n]*\|\s*(?:(?:ba|z|da|k)?sh|iex|Invoke-Expression)\b",
+        r"\b(?:curl|wget|irm|Invoke-RestMethod|Invoke-WebRequest)\b[^\n]*\|\s*(?:sudo\s+(?:-[a-zA-Z]+\s+)*)?(?:(?:ba|z|da|k)?sh|iex|Invoke-Expression)\b",
         "Ejecución remota canalizada a shell bloqueada.",
     ),
     (
@@ -52,7 +52,10 @@ DENY_PATTERNS = [
 ]
 
 ASK_PATTERNS = [
-    (r"\brm\s+-[a-zA-Z]*[rR][a-zA-Z]*f|\brm\s+-[a-zA-Z]*f[a-zA-Z]*[rR]", "Confirmación requerida para rm -rf."),
+    (
+        r"\brm\s+(?:-[a-zA-Z]*[rR][a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*[rR]|(?:-[a-zA-Z]*[rR]\b|--recursive\b)[^\n]*(?:-[a-zA-Z]*f\b|--force\b)|(?:-[a-zA-Z]*f\b|--force\b)[^\n]*(?:-[a-zA-Z]*[rR]\b|--recursive\b))",
+        "Confirmación requerida para rm -rf.",
+    ),
     (GIT_PREFIX + r"push\b", "Confirmación requerida antes de git push."),
     (r"\bdocker\s+(?:rm|rmi|system\s+prune|volume\s+rm)\b", "Confirmación requerida para limpieza de Docker."),
 ]

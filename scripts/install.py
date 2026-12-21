@@ -265,6 +265,10 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
     installed = list(MANAGED_PLUGINS)
     if with_third_party:
         installed.extend(install_third_party(plugins_dir))
+    elif prev_manifest:
+        for prev_name in prev_manifest.get("installedPlugins", []):
+            if prev_name not in installed and (plugins_dir / prev_name).exists():
+                installed.append(prev_name)
 
     # Ensure on-demand MCP plugins start disabled in Antigravity without leaving uninstall residue
     config_path = plugins_dir.parent / "config.json"
@@ -279,11 +283,13 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
         existing_cfg_plugins: dict = {}
         if config_path.is_file():
             try:
-                existing_cfg_plugins = json.loads(config_path.read_text(encoding="utf-8")).get("plugins", {})
+                cfg = json.loads(config_path.read_text(encoding="utf-8"))
+                if isinstance(cfg, dict) and isinstance(cfg.get("plugins"), dict):
+                    existing_cfg_plugins = cfg["plugins"]
             except (json.JSONDecodeError, OSError):
                 existing_cfg_plugins = {}
         for opt_mcp in ("c7-docs", "cbm-graph"):
-            if opt_mcp not in existing_cfg_plugins or opt_mcp in disabled_by_kit:
+            if opt_mcp not in existing_cfg_plugins:
                 res = subprocess.run(["agy", "plugin", "disable", opt_mcp], check=False, capture_output=True, text=True)
                 if res.returncode == 0 and opt_mcp not in disabled_by_kit:
                     disabled_by_kit.append(opt_mcp)
@@ -302,7 +308,10 @@ def do_install(plugins_dir: pathlib.Path, with_third_party: bool, assume_yes: bo
     if initial_backup:
         print(f"Backup previo guardado en: {initial_backup}")
     print("Plugins gestionados:", ", ".join(manifest_data["installedPlugins"]))
-    print("Siguiente paso: ejecuta `agy plugin validate --strict` y prueba el canario `echo __SAFETY_GATE_CANARY__`.")
+    print(
+        "Siguiente paso: ejecuta `agy plugin validate --strict` en core-guardrails, core-dev-skills y c7-docs "
+        "(y sin --strict en cbm-graph si no tienes codebase-memory-mcp), luego prueba `echo __SAFETY_GATE_CANARY__`."
+    )
     return 0
 
 
@@ -357,7 +366,16 @@ def do_uninstall(plugins_dir: pathlib.Path, assume_yes: bool, dry_run: bool) -> 
                 if not cfg and not data.get("configJsonPreexisted", True):
                     config_path.unlink()
                 else:
-                    config_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+                    fd, tmp_name = tempfile.mkstemp(dir=config_path.parent, prefix=".config.", suffix=".tmp")
+                    try:
+                        with os.fdopen(fd, "w", encoding="utf-8") as tmp_fp:
+                            tmp_fp.write(json.dumps(cfg, indent=2) + "\n")
+                        os.chmod(tmp_name, 0o600)
+                        os.replace(tmp_name, config_path)
+                    except Exception:
+                        if os.path.exists(tmp_name):
+                            os.unlink(tmp_name)
+                        raise
         except (json.JSONDecodeError, OSError):
             pass
 

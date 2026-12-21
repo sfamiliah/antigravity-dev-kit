@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.0.2] - 2026-12-21
+
+### Corregido
+- **`core-guardrails` (`safety-gate.py`):** bloqueo de `git clean --force`, `rm -r -f` / `--recursive --force` separados, rutas críticas y refspecs forzados entrecomillados (`rm -rf "/etc/nginx"`, `git push origin "+main"`) y `curl/wget | sudo sh/bash`.
+- **`scripts/install.py`:**
+  - Respetar la decisión del usuario al reinstalar (no volver a deshabilitar `c7-docs`/`cbm-graph` si ya tienen entrada en `config.json`).
+  - Añadida validación de tipo `isinstance(cfg, dict) and isinstance(cfg.get("plugins"), dict)` al leer `config.json` en `do_install`.
+  - Escritura atómica con permisos `0600` (`tempfile.mkstemp` + `os.replace`) al actualizar `config.json` en `--uninstall`.
+  - Preservación de plugins de terceros previamente instalados (ej. `superpowers`) en `installedPlugins` al reinstalar sin `--with-third-party`.
+  - Actualizado el mensaje final de `Siguiente paso:` para alinear `agy plugin validate --strict` con el `README`.
+
 ## [1.0.1] - 2026-12-21
 
 ### Corregido
