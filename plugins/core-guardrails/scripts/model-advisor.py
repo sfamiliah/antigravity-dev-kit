@@ -67,11 +67,11 @@ def advise(model_name: str, prompt: str) -> str | None:
     if not model or model == "auto" or "orchestrator" in model:
         return None
 
-    # 1. Explicit anti-pattern from routing matrix: never Hydrogen XHigh/Extra
+    # 1. Legacy anti-pattern: never Hydrogen XHigh/Extra
     if "hydrogen" in model and ("xhigh" in model or "extra" in model):
         return (
-            "💡 **Modelo:** `Hydrogen (XHigh)` suele rendir peor por cuota que `Neon (Medium)`. "
-            "Cambia a **Gemini 4 Neon (Medium)**."
+            "💡 **Modelo:** `Hydrogen (XHigh)` es legacy y rinde peor por cuota. "
+            "Cambia a **Gemini Helium (Medium/High)** o **Gemini Neon (Medium)**."
         )
 
     # Ignore very short follow-ups ("sí", "sigue", "hazlo", etc.)
@@ -83,12 +83,13 @@ def advise(model_name: str, prompt: str) -> str | None:
     is_medium_code = bool(MEDIUM_CODE_RE.search(text))
 
     # 2. Under-powered model on complex engineering / dev-flow
-    if any(k in model for k in ("hydrogen", "flash")):
+    is_light_helium = "helium" in model and not ("high" in model or "xhigh" in model or "extra" in model)
+    if is_light_helium or "hydrogen" in model or "flash" in model:
         if is_heavy:
             return (
                 "💡 **Modelo:** Tarea compleja detectada en modelo ligero (`"
                 + model_name
-                + "`). Recomendado: **Gemini 4 Neon (High)**, **Carbon (Medium)** u **Orchestrator (Neon)**."
+                + "`). Recomendado: **Gemini Neon (High)**, **Carbon (Medium)** u **Orchestrator (Neon)**."
             )
         return None
 
@@ -102,7 +103,7 @@ def advise(model_name: str, prompt: str) -> str | None:
         return (
             "💡 **Modelo:** Tarea ligera detectada en `"
             + model_name
-            + "`. Para ahorrar cuota basta con **Gemini 4 Hydrogen (Low/Medium)** o **Neon (Low)**."
+            + "`. Para ahorrar cuota basta con **Gemini Helium (Low/Medium)** o **Neon (Low)**."
         )
 
     return None

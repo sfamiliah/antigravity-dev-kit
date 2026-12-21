@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.2.1] - 2026-12-21
+
+### Cambiado
+- **Migración a `Gemini Helium` (`gemini-helium-*`) como sucesor de `Gemini Hydrogen`:**
+  - `scripts/agy-profiles.sh` y `scripts/agy-profiles.ps1`: actualizados `agy-fast` (`gemini-helium-low`) y `agy-mech` (`gemini-helium-medium`), verificados con `agy models`.
+  - `plugins/core-guardrails/scripts/model-advisor.py` y `scripts/test-kit.py` (8/8): soporte nativo para `Gemini Helium` (mantiene aviso sobre `Hydrogen XHigh` legacy, recomienda `Helium Low/Medium` en tareas ligeras y escala a `Neon High`/`Carbon`/`Orchestrator` si se usa `Helium Low/Medium` en arquitectura/seguridad).
+  - `docs/model-routing.md`, `docs/autonomous-and-mobile.md`, `plugins/core-guardrails/rules/AGENTS.md` y `plugins/core-dev-skills/skills/dev-flow/SKILL.md`: actualizada la matriz completa de enrutado, el ejecutor recomendado de Orchestrator (`Gemini Helium Medium`) y los IDs CLI verificados (eliminado el obsoleto `gemini-pro-orchestrator-argon`).
+
 ## [1.2.0] - 2026-12-21
 
 ### Añadido

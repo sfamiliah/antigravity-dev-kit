@@ -1,9 +1,9 @@
-# Perfiles de enrutado de modelos para Antigravity CLI (agy) — Windows PowerShell.
+﻿# Perfiles de enrutado de modelos para Antigravity CLI (agy) — Windows PowerShell.
 # Cargar en $PROFILE:
 #   . "C:\ruta\al\repo\scripts\agy-profiles.ps1"
 
-function agy-fast   { agy --model gemini-4-hydrogen-low @args }
-function agy-mech   { agy --model gemini-4-hydrogen-medium @args }
+function agy-fast   { agy --model gemini-helium-low @args }
+function agy-mech   { agy --model gemini-helium-medium @args }
 function agy-dev    { agy --model gemini-4-neon-medium @args }
 function agy-deep   { agy --model gemini-4-neon-high @args }
 function agy-arch   { agy --model gemini-4-carbon-high @args }

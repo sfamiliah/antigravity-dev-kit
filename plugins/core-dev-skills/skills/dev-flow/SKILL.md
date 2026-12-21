@@ -28,14 +28,14 @@ Orquesta el ciclo completo de ingeniería del kit de principio a fin, indicando 
 - Define explícitamente la **Definition of Done** (comandos exactos de test, build y linter que deben salir en verde).
 
 ### Fase 2 — Implementación (TDD y delegación)
-- **Modelo recomendado:** `Neon (Medium)` para lógica de negocio; `Hydrogen (Medium)` u `Orchestrator` para boilerplate/tests mecánicos; subagentes `flash_lite` (extracción), `flash` (`research` / `browser`), `inherit` (código).
+- **Modelo recomendado:** `Neon (Medium)` para lógica de negocio; `Helium (Medium)` u `Orchestrator` para boilerplate/tests mecánicos; subagentes `flash_lite` (extracción), `flash` (`research` / `browser`), `inherit` (código).
 - Sigue `test-driven-development`: primero test que falla, luego implementación mínima que lo hace pasar (YAGNI, cambios quirúrgicos).
 - Si se requiere documentación por versión de un framework cambiante, avisa al usuario para habilitar `c7-docs` (o `context7`).
 
 ### Fase 3 — Verificación real y regla de escalado
 - **Modelo recomendado:** `Neon (High)` si hay fallos multicapa o debugging complejo.
 - Ejecuta la suite completa de tests, compilación y linters (`verification-before-completion`).
-- **Regla anti-bucle:** si el mismo test o error falla **2 veces seguidas**, detente, informa al usuario (recibirá notificación push en el móvil si usa Remote Control) y recomienda escalar un nivel de modelo (nunca `Hydrogen XHigh` → pasar a `Neon Medium/High`).
+- **Regla anti-bucle:** si el mismo test o error falla **2 veces seguidas**, detente, informa al usuario (recibirá notificación push en el móvil si usa Remote Control) y recomienda escalar un nivel de modelo (nunca `Hydrogen XHigh` legacy → pasar a `Helium High` o `Neon Medium/High`).
 
 ### Fase 4 — Refinamiento y Auditoría de calidad
 - **Modelo recomendado:** `Neon (High)` o `Carbon (Medium)`.

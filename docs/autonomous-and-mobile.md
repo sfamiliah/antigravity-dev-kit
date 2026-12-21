@@ -58,7 +58,7 @@ Reglas: crea .agy-dev-mode (en .git/info/exclude), detente y avísame si el mism
 
 | Hook | Evento | Coste en contexto | Comportamiento |
 | :--- | :--- | :--- | :--- |
-| **`global-model-advisor`** (`model-advisor.py`) | `PreInvocation` (`invocationNum == 0`) | **0 tokens al modelo** (`metadata.user_markdown`) | Muestra 1 línea discreta solo para ti cuando detecta desajuste claro entre `modelName` y la tarea (ej. `Hydrogen XHigh`, arquitectura/seguridad en `Hydrogen`, o resumen trivial en `Carbon`/`Neon High`). |
+| **`global-model-advisor`** (`model-advisor.py`) | `PreInvocation` (`invocationNum == 0`) | **0 tokens al modelo** (`metadata.user_markdown`) | Muestra 1 línea discreta solo para ti cuando detecta desajuste claro entre `modelName` y la tarea (ej. `Hydrogen XHigh` legacy, arquitectura/seguridad en `Helium Low/Medium`, o resumen trivial en `Carbon`/`Neon High`). |
 | **`global-dev-flow-gate`** (`dev-flow-gate.py`) | `Stop` (`NO_TOOL_CALL`, 1 vez máx.) | **0 tokens** si no existe `.agy-dev-mode` | Solo actúa en proyectos donde creas `.agy-dev-mode`; valida sintaxis/JSON/Bash/`ruff` en archivos modificados antes de dejar cerrar la tarea. |
 
 Si en algún momento quieres desactivar uno de los dos sin tocar el resto, añade `"enabled": false` dentro de su entrada en `~/.gemini/config/plugins/core-guardrails/hooks.json`.

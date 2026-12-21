@@ -215,24 +215,26 @@ def test_model_advisor() -> None:
 
     # 1. Must stay silent when invocationNum > 0
     assert run_ma({"invocationNum": 1, "modelName": "gemini-4-hydrogen-xhigh", "lastUserInput": "Diseña la arquitectura completa de autenticación"}) == {}
-    # 2. Hydrogen XHigh anti-pattern -> user_markdown with empty systemMessage (0 model tokens)
+    # 2. Legacy Hydrogen XHigh anti-pattern -> user_markdown with empty systemMessage (0 model tokens)
     out_xh = run_ma({"invocationNum": 0, "modelName": "gemini-4-hydrogen-xhigh", "lastUserInput": "Hola, revisa este archivo"})
     step = out_xh["injectSteps"][0]["systemMessage"]
     assert step["systemMessage"] == ""
-    assert "Neon (Medium)" in step["metadata"]["user_markdown"]
-    # 3. Hydrogen on heavy architecture/security task -> recommends Neon High / Carbon / Orchestrator
-    out_heavy = run_ma({"invocationNum": 0, "modelName": "gemini-4-hydrogen-medium", "lastUserInput": "Diseña la arquitectura de seguridad y autenticación RBAC"})
+    assert "Helium" in step["metadata"]["user_markdown"] and "Neon (Medium)" in step["metadata"]["user_markdown"]
+    # 3. Helium Medium on heavy architecture/security task -> recommends Neon High / Carbon / Orchestrator
+    out_heavy = run_ma({"invocationNum": 0, "modelName": "gemini-helium-medium", "lastUserInput": "Diseña la arquitectura de seguridad y autenticación RBAC"})
     assert "Neon (High)" in out_heavy["injectSteps"][0]["systemMessage"]["metadata"]["user_markdown"]
-    # 4. Carbon / Neon High on trivial summary -> recommends lighter model
+    # 4. Helium High on heavy task -> allowed without nagging
+    assert run_ma({"invocationNum": 0, "modelName": "gemini-helium-high", "lastUserInput": "Diseña la arquitectura de seguridad y autenticación RBAC"}) == {}
+    # 5. Carbon / Neon High on trivial summary -> recommends Helium
     out_light = run_ma({"invocationNum": 0, "modelName": "gemini-4-carbon-high", "lastUserInput": "Resume este texto largo en cinco puntos claros"})
-    assert "Hydrogen" in out_light["injectSteps"][0]["systemMessage"]["metadata"]["user_markdown"]
-    # 5. Well-matched model -> silent
+    assert "Helium" in out_light["injectSteps"][0]["systemMessage"]["metadata"]["user_markdown"]
+    # 6. Well-matched model -> silent
     assert run_ma({"invocationNum": 0, "modelName": "gemini-4-neon-medium", "lastUserInput": "Implementa un endpoint REST con validación"}) == {}
-    # 6. Short follow-up -> silent
-    assert run_ma({"invocationNum": 0, "modelName": "gemini-4-hydrogen-medium", "lastUserInput": "sigue"}) == {}
-    # 7. Orchestrator -> silent
+    # 7. Short follow-up -> silent
+    assert run_ma({"invocationNum": 0, "modelName": "gemini-helium-medium", "lastUserInput": "sigue"}) == {}
+    # 8. Orchestrator -> silent
     assert run_ma({"invocationNum": 0, "modelName": "gemini-pro-orchestrator-neon", "lastUserInput": "Diseña la arquitectura completa"}) == {}
-    print("[PASS] model-advisor.py (7/7, 0 model tokens)")
+    print("[PASS] model-advisor.py (8/8, 0 model tokens)")
 
 
 def test_dev_flow_gate() -> None:
