@@ -296,7 +296,7 @@ def do_install(
     if collisions and prev_manifest:
         create_backup(plugins_dir, target_plugins, backup_dir, prefix="overwrite-backup")
 
-    # When updating without --with-third-party, preserve third-party skills/agents inside core-dev-skills
+    # When updating without --with-third-party, preserve declared third-party skills/agents inside core-dev-skills
     preserved_cds_dir: tempfile.TemporaryDirectory[str] | None = None
     if not with_third_party and "core-dev-skills" in managed_to_install:
         existing_cds = plugins_dir / "core-dev-skills"
@@ -304,15 +304,18 @@ def do_install(
             first_party_skills = {p.name for p in (PLUGINS_SRC / "core-dev-skills" / "skills").iterdir() if p.is_dir()}
             src_agents_dir = PLUGINS_SRC / "core-dev-skills" / "agents"
             first_party_agents = {p.name for p in src_agents_dir.iterdir() if p.is_file()} if src_agents_dir.is_dir() else set()
+            lock_items = json.loads(LOCK_FILE.read_text(encoding="utf-8")).get("thirdPartyCoreDevItems", []) if LOCK_FILE.is_file() else []
+            third_party_skills = {it["targetName"] for it in lock_items if str(it.get("kind", "")).startswith("skill")}
+            third_party_agents = {it["targetName"] for it in lock_items if str(it.get("kind", "")).startswith("agent")}
             preserved_cds_dir = tempfile.TemporaryDirectory(prefix="agy-preserve-cds-")
             p_root = pathlib.Path(preserved_cds_dir.name)
             if (existing_cds / "skills").is_dir():
                 for sk_dir in (existing_cds / "skills").iterdir():
-                    if sk_dir.is_dir() and sk_dir.name not in first_party_skills:
+                    if sk_dir.is_dir() and sk_dir.name in third_party_skills and sk_dir.name not in first_party_skills:
                         shutil.copytree(sk_dir, p_root / "skills" / sk_dir.name)
             if (existing_cds / "agents").is_dir():
                 for ag_file in (existing_cds / "agents").iterdir():
-                    if ag_file.is_file() and ag_file.name not in first_party_agents:
+                    if ag_file.is_file() and ag_file.name in third_party_agents and ag_file.name not in first_party_agents:
                         (p_root / "agents").mkdir(exist_ok=True)
                         shutil.copy2(ag_file, p_root / "agents" / ag_file.name)
 

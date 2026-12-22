@@ -161,6 +161,8 @@ def test_install_roundtrip() -> None:
         (target / "core-dev-skills" / "skills" / "stop-slop" / "SKILL.md").write_text("---\nname: stop-slop\n---\n", encoding="utf-8")
         (target / "core-dev-skills" / "agents").mkdir(parents=True, exist_ok=True)
         (target / "core-dev-skills" / "agents" / "code-simplifier.md").write_text("---\nname: code-simplifier\n---\n", encoding="utf-8")
+        # Simulate retired v1.3.0 first-party agent that must NOT survive reinstall
+        (target / "core-dev-skills" / "agents" / "triage-scout.md").write_text("---\nname: triage-scout\n---\n", encoding="utf-8")
         m = json.loads(manifest_path.read_text(encoding="utf-8"))
         m["installedPlugins"] = sorted(set(m["installedPlugins"] + ["superpowers"]))
         m["disabledByKit"] = ["c7-docs"]
@@ -183,6 +185,7 @@ def test_install_roundtrip() -> None:
         assert m2["initialBackup"] is None
         assert (target / "core-dev-skills" / "skills" / "stop-slop" / "SKILL.md").is_file()
         assert (target / "core-dev-skills" / "agents" / "code-simplifier.md").is_file()
+        assert not (target / "core-dev-skills" / "agents" / "triage-scout.md").exists(), "retired first-party agent must be removed on reinstall"
         for ag in ("fast-executor.md", "dev-specialist.md"):
             assert (target / "core-dev-skills" / "agents" / ag).is_file()
 
@@ -295,7 +298,9 @@ def test_subagent_router_and_agents() -> None:
     agents_md = REPO / "plugins/core-guardrails/rules/AGENTS.md"
 
     assert agents_md.stat().st_size < 4096, f"AGENTS.md exceeds 4 KB ({agents_md.stat().st_size} bytes)"
-    assert "subagent-router" in agents_md.read_text(encoding="utf-8")
+    agents_txt = agents_md.read_text(encoding="utf-8")
+    assert "subagent-router" in agents_txt
+    assert "triage-scout" not in agents_txt and "deep-architect" not in agents_txt, "AGENTS.md must not reference retired agents"
     assert router_skill.is_file()
     router_txt = router_skill.read_text(encoding="utf-8")
     assert router_txt.startswith("---\n") and "name: subagent-router" in router_txt

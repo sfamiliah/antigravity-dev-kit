@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.3.2] - 2026-12-22
+
+### Corregido
+- **`core-guardrails` (`AGENTS.md`, `v1.5.2`):** eliminadas las referencias residuales a `triage-scout` y `deep-architect` en la directiva de `invoke_subagent` (alineado con `v1.3.1`).
+- **`scripts/install.py`:** al reinstalar sin `--with-third-party`, preserva únicamente las skills y agentes de terceros declarados en `dependencies.lock.json`, evitando que agentes propios retirados (`triage-scout.md`, `deep-architect.md`) sobrevivan al actualizar desde `v1.3.0`.
+- **`scripts/test-kit.py`:** añadidos tests de regresión para limpieza de agentes retirados en reinstalación y ausencia de referencias obsoletas en `AGENTS.md`.
+
 ## [1.3.1] - 2026-12-22
 
 ### Corregido
