@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.3.0] - 2026-12-22
+
+### Añadido
+- **`core-dev-skills` (`v2.4.0` — Enrutador de subagentes por tipo de tarea):**
+  - Skill `subagent-router` con la matriz completa de 8 grupos y 37 subtipos de `docs/model-routing.md`, reglas de mínimo privilegio, respeto a Orchestrator (`2.4`/`8.1`) y escalado automático tras 2 fallos seguidos (`ESCALATE_REQUIRED`).
+  - 4 subagentes globales con `subagent: true`, `mainAgent: false` y `tools` de mínimo privilegio: `triage-scout` (`flash_lite`, solo lectura), `fast-executor` (`flash`, edición/terminal), `dev-specialist` (`inherit`, edición/terminal) y `deep-architect` (`pro`, solo lectura). Reutiliza `research` nativo (`flash`) y `code-simplifier` (`inherit`) para evitar duplicados.
+- **`scripts/test-kit.py`:** añadido `test_subagent_router_and_agents()` para validar frontmatter, tiers, mínimo privilegio (solo lectura) y límite `< 4 KB` en `AGENTS.md`, más verificación de agentes propios y de terceros en reinstalación.
+
+### Cambiado
+- **`core-guardrails` (`AGENTS.md`, `v1.5.1`):** actualizada en 1 línea la directiva de `invoke_subagent` para activar `subagent-router` manteniendo `AGENTS.md` por debajo de 4 KB (`3903` bytes).
+- **`scripts/install.py`:** al reinstalar sin `--with-third-party`, preserva únicamente los agentes de terceros (como `code-simplifier.md`) sin sobrescribir las actualizaciones de los agentes propios de `core-dev-skills`.
+
 ## [1.2.2] - 2026-12-21
 
 ### Corregido

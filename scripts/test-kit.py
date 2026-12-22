@@ -148,6 +148,9 @@ def test_install_roundtrip() -> None:
         assert (target / "core-guardrails" / "plugin.json").is_file()
         assert (target / "core-dev-skills" / "skills" / "review-diff" / "SKILL.md").is_file()
         assert (target / "core-dev-skills" / "skills" / "evolve-skill" / "SKILL.md").is_file()
+        assert (target / "core-dev-skills" / "skills" / "subagent-router" / "SKILL.md").is_file()
+        for ag in ("triage-scout.md", "fast-executor.md", "dev-specialist.md", "deep-architect.md"):
+            assert (target / "core-dev-skills" / "agents" / ag).is_file(), f"missing first-party agent {ag}"
         assert (target / "c7-docs" / "plugin.json").is_file()
         assert not (target / "cbm-graph").exists(), "cbm-graph should have been skipped"
 
@@ -156,7 +159,7 @@ def test_install_roundtrip() -> None:
         (target / "superpowers" / "plugin.json").write_text('{"name":"superpowers"}\n', encoding="utf-8")
         (target / "core-dev-skills" / "skills" / "stop-slop").mkdir(parents=True)
         (target / "core-dev-skills" / "skills" / "stop-slop" / "SKILL.md").write_text("---\nname: stop-slop\n---\n", encoding="utf-8")
-        (target / "core-dev-skills" / "agents").mkdir(parents=True)
+        (target / "core-dev-skills" / "agents").mkdir(parents=True, exist_ok=True)
         (target / "core-dev-skills" / "agents" / "code-simplifier.md").write_text("---\nname: code-simplifier\n---\n", encoding="utf-8")
         m = json.loads(manifest_path.read_text(encoding="utf-8"))
         m["installedPlugins"] = sorted(set(m["installedPlugins"] + ["superpowers"]))
@@ -180,6 +183,8 @@ def test_install_roundtrip() -> None:
         assert m2["initialBackup"] is None
         assert (target / "core-dev-skills" / "skills" / "stop-slop" / "SKILL.md").is_file()
         assert (target / "core-dev-skills" / "agents" / "code-simplifier.md").is_file()
+        for ag in ("triage-scout.md", "fast-executor.md", "dev-specialist.md", "deep-architect.md"):
+            assert (target / "core-dev-skills" / "agents" / ag).is_file()
 
         # 4. Reject unknown --skip-plugins
         bad = subprocess.run(
@@ -284,11 +289,45 @@ def test_dev_flow_gate() -> None:
     print("[PASS] dev-flow-gate.py (5/5, opt-in + anti-loop + zero __pycache__)")
 
 
+def test_subagent_router_and_agents() -> None:
+    agents_dir = REPO / "plugins/core-dev-skills/agents"
+    router_skill = REPO / "plugins/core-dev-skills/skills/subagent-router/SKILL.md"
+    agents_md = REPO / "plugins/core-guardrails/rules/AGENTS.md"
+
+    assert agents_md.stat().st_size < 4096, f"AGENTS.md exceeds 4 KB ({agents_md.stat().st_size} bytes)"
+    assert "subagent-router" in agents_md.read_text(encoding="utf-8")
+    assert router_skill.is_file()
+    router_txt = router_skill.read_text(encoding="utf-8")
+    assert router_txt.startswith("---\n") and "name: subagent-router" in router_txt
+
+    expected_models = {
+        "triage-scout.md": ("flash_lite", True),
+        "fast-executor.md": ("flash", False),
+        "dev-specialist.md": ("inherit", False),
+        "deep-architect.md": ("pro", True),
+    }
+    write_tools = ("edit_file", "write_file", "run_command", "manage_task")
+    for fname, (tier, readonly) in expected_models.items():
+        fp = agents_dir / fname
+        assert fp.is_file(), f"Missing agent {fname}"
+        txt = fp.read_text(encoding="utf-8")
+        parts = txt.split("---\n", 2)
+        assert len(parts) >= 3, f"Invalid frontmatter in {fname}"
+        fm = parts[1]
+        assert f"model: {tier}" in fm, f"{fname}: expected model {tier}"
+        assert "subagent: true" in fm and "mainAgent: false" in fm, f"{fname}: subagent/mainAgent flags missing"
+        if readonly:
+            for wt in write_tools:
+                assert wt not in fm, f"{fname}: read-only agent must not declare {wt}"
+    print("[PASS] subagent-router + 4 least-privilege agents + AGENTS.md < 4 KB")
+
+
 def main() -> None:
     test_safety_gate()
     test_post_edit_check()
     test_model_advisor()
     test_dev_flow_gate()
+    test_subagent_router_and_agents()
     test_install_roundtrip()
 
 

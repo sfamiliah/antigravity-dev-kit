@@ -302,6 +302,8 @@ def do_install(
         existing_cds = plugins_dir / "core-dev-skills"
         if existing_cds.is_dir():
             first_party_skills = {p.name for p in (PLUGINS_SRC / "core-dev-skills" / "skills").iterdir() if p.is_dir()}
+            src_agents_dir = PLUGINS_SRC / "core-dev-skills" / "agents"
+            first_party_agents = {p.name for p in src_agents_dir.iterdir() if p.is_file()} if src_agents_dir.is_dir() else set()
             preserved_cds_dir = tempfile.TemporaryDirectory(prefix="agy-preserve-cds-")
             p_root = pathlib.Path(preserved_cds_dir.name)
             if (existing_cds / "skills").is_dir():
@@ -309,7 +311,10 @@ def do_install(
                     if sk_dir.is_dir() and sk_dir.name not in first_party_skills:
                         shutil.copytree(sk_dir, p_root / "skills" / sk_dir.name)
             if (existing_cds / "agents").is_dir():
-                shutil.copytree(existing_cds / "agents", p_root / "agents")
+                for ag_file in (existing_cds / "agents").iterdir():
+                    if ag_file.is_file() and ag_file.name not in first_party_agents:
+                        (p_root / "agents").mkdir(exist_ok=True)
+                        shutil.copy2(ag_file, p_root / "agents" / ag_file.name)
 
     try:
         for name in managed_to_install:
