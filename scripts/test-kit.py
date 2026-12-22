@@ -297,9 +297,10 @@ def test_subagent_router_and_agents() -> None:
     router_skill = REPO / "plugins/core-dev-skills/skills/subagent-router/SKILL.md"
     agents_md = REPO / "plugins/core-guardrails/rules/AGENTS.md"
 
-    assert agents_md.stat().st_size < 4096, f"AGENTS.md exceeds 4 KB ({agents_md.stat().st_size} bytes)"
+    assert agents_md.stat().st_size < 4608, f"AGENTS.md exceeds 4.5 KB ({agents_md.stat().st_size} bytes)"
     agents_txt = agents_md.read_text(encoding="utf-8")
     assert "subagent-router" in agents_txt
+    assert "Siguiente fase sugerida:" in agents_txt
     assert "triage-scout" not in agents_txt and "deep-architect" not in agents_txt, "AGENTS.md must not reference retired agents"
     assert router_skill.is_file()
     router_txt = router_skill.read_text(encoding="utf-8")

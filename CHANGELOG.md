@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.3.3] - 2026-12-22
+
+### Añadido
+- **`core-guardrails` (`AGENTS.md`, `v1.5.3`):** sustituida la antigua línea `Aviso de modelo principal` por la sección compacta `## 6. Modelo para siguiente fase`, que emite 1 línea neutra al cierre solo en cambio de fase claro, bloque multiarchivo o tras 2 fallos seguidos (calla en turnos rutinarios, sin hooks `Stop` ni skills pesadas).
+- **`scripts/test-kit.py`:** ajustado el límite de `AGENTS.md` a `4.5 KB` (`4608` bytes) y añadida aserción para `Siguiente fase sugerida:`.
+
 ## [1.3.2] - 2026-12-22
 
 ### Corregido
