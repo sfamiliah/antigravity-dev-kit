@@ -1,6 +1,6 @@
 {
   "name": "core-dev-skills",
   "displayName": "Core Dev Skills",
-  "version": "2.4.0",
-  "description": "Audited development skills and routing subagents: subagent-router + 4 least-privilege subagents (triage-scout, fast-executor, dev-specialist, deep-architect), dev-flow, offline security review, Spain/EU pre-launch web audit, YAGNI diff review, evidence-gated skill evolution, and optional pinned third-party skills."
+  "version": "2.4.1",
+  "description": "Audited development skills and routing subagents: subagent-router + 2 execution subagents (fast-executor, dev-specialist; pairs with built-in read-only research), dev-flow, offline security review, Spain/EU pre-launch web audit, YAGNI diff review, evidence-gated skill evolution, and optional pinned third-party skills."
 }

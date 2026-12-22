@@ -6,7 +6,6 @@ description: >-
   small scripts, technical docs/translation, and homogeneous batch edits.
 subagent: true
 mainAgent: false
-model: flash
 tools:
   - read_file
   - edit_file

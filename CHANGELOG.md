@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.3.1] - 2026-12-22
+
+### Corregido
+- **`core-dev-skills` (`agents/` y `subagent-router`):** alineado con el esquema nativo de Antigravity 2.0:
+  - Eliminado el campo `model:` (ignorado por Antigravity en `agents/*.md`) de `fast-executor.md` y `dev-specialist.md`; el tier se pasa siempre explícito en `invoke_subagent`.
+  - Eliminados `triage-scout.md` y `deep-architect.md` (declaraban herramientas no nativas `grep_search`/`find_by_name`/`list_dir` y solapaban con el built-in `research`); todas las tareas de lectura, triaje y análisis profundo se enrutan al built-in `research` (sandbox solo lectura con búsqueda real) con `Model: flash_lite`, `flash` o `pro`.
+- **`scripts/agy-profiles.ps1`:** eliminado BOM UTF-8 (`0xFEFF`) para mantener 0 caracteres Unicode prohibidos en el repositorio.
+- **`scripts/test-kit.py`:** valida ausencia de `model:` en `agents/*.md`, solo herramientas nativas válidas y cero BOM UTF-8 en `scripts/`.
+
 ## [1.3.0] - 2026-12-22
 
 ### Añadido

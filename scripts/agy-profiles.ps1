@@ -1,4 +1,4 @@
-﻿# Perfiles de enrutado de modelos para Antigravity CLI (agy) — Windows PowerShell.
+# Perfiles de enrutado de modelos para Antigravity CLI (agy) — Windows PowerShell.
 # Cargar en $PROFILE:
 #   . "C:\ruta\al\repo\scripts\agy-profiles.ps1"
 

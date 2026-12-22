@@ -6,7 +6,6 @@ description: >-
   and functional technical writing.
 subagent: true
 mainAgent: false
-model: inherit
 tools:
   - read_file
   - edit_file
@@ -28,4 +27,4 @@ Subtipos de `model-routing.md`:
 - Respeta el estilo del proyecto y haz cambios mínimos y trazables a la subtarea asignada.
 - Ejecuta las verificaciones correspondientes (tests, build, lint o comprobación de servicio) y reporta evidencia real.
 - Devuelve al padre un resumen estructurado: diagnóstico/cambios realizados, archivos tocados y estado de verificación.
-- Si fallas **2 veces seguidas** en la verificación o descubres un bug sutil de concurrencia/seguridad, un cuello de botella complejo o un problema arquitectónico multimódulo, detente y reporta explícitamente `ESCALATE_REQUIRED` con el diagnóstico para que el padre escale a `deep-architect` (`pro`).
+- Si fallas **2 veces seguidas** en la verificación o descubres un bug sutil de concurrencia/seguridad, un cuello de botella complejo o un problema arquitectónico multimódulo, detente y reporta explícitamente `ESCALATE_REQUIRED` con el diagnóstico para que el padre escale a `research` (`Model: pro`) o a la sesión principal.

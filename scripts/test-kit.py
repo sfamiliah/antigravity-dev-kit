@@ -149,7 +149,7 @@ def test_install_roundtrip() -> None:
         assert (target / "core-dev-skills" / "skills" / "review-diff" / "SKILL.md").is_file()
         assert (target / "core-dev-skills" / "skills" / "evolve-skill" / "SKILL.md").is_file()
         assert (target / "core-dev-skills" / "skills" / "subagent-router" / "SKILL.md").is_file()
-        for ag in ("triage-scout.md", "fast-executor.md", "dev-specialist.md", "deep-architect.md"):
+        for ag in ("fast-executor.md", "dev-specialist.md"):
             assert (target / "core-dev-skills" / "agents" / ag).is_file(), f"missing first-party agent {ag}"
         assert (target / "c7-docs" / "plugin.json").is_file()
         assert not (target / "cbm-graph").exists(), "cbm-graph should have been skipped"
@@ -183,7 +183,7 @@ def test_install_roundtrip() -> None:
         assert m2["initialBackup"] is None
         assert (target / "core-dev-skills" / "skills" / "stop-slop" / "SKILL.md").is_file()
         assert (target / "core-dev-skills" / "agents" / "code-simplifier.md").is_file()
-        for ag in ("triage-scout.md", "fast-executor.md", "dev-specialist.md", "deep-architect.md"):
+        for ag in ("fast-executor.md", "dev-specialist.md"):
             assert (target / "core-dev-skills" / "agents" / ag).is_file()
 
         # 4. Reject unknown --skip-plugins
@@ -300,26 +300,29 @@ def test_subagent_router_and_agents() -> None:
     router_txt = router_skill.read_text(encoding="utf-8")
     assert router_txt.startswith("---\n") and "name: subagent-router" in router_txt
 
-    expected_models = {
-        "triage-scout.md": ("flash_lite", True),
-        "fast-executor.md": ("flash", False),
-        "dev-specialist.md": ("inherit", False),
-        "deep-architect.md": ("pro", True),
-    }
-    write_tools = ("edit_file", "write_file", "run_command", "manage_task")
-    for fname, (tier, readonly) in expected_models.items():
-        fp = agents_dir / fname
-        assert fp.is_file(), f"Missing agent {fname}"
-        txt = fp.read_text(encoding="utf-8")
+    valid_tools = {"read_file", "edit_file", "write_file", "run_command", "manage_task", "search_web"}
+    expected_agents = {"fast-executor.md", "dev-specialist.md"}
+    actual_agents = {p.name for p in agents_dir.glob("*.md")}
+    assert actual_agents == expected_agents, f"Unexpected agents: {actual_agents}"
+
+    for fname in sorted(expected_agents):
+        txt = (agents_dir / fname).read_text(encoding="utf-8")
         parts = txt.split("---\n", 2)
         assert len(parts) >= 3, f"Invalid frontmatter in {fname}"
         fm = parts[1]
-        assert f"model: {tier}" in fm, f"{fname}: expected model {tier}"
+        assert "model:" not in fm, f"{fname}: plugin agents must not declare unsupported 'model:' field"
         assert "subagent: true" in fm and "mainAgent: false" in fm, f"{fname}: subagent/mainAgent flags missing"
-        if readonly:
-            for wt in write_tools:
-                assert wt not in fm, f"{fname}: read-only agent must not declare {wt}"
-    print("[PASS] subagent-router + 4 least-privilege agents + AGENTS.md < 4 KB")
+        for line in fm.splitlines():
+            s = line.strip()
+            if s.startswith("- "):
+                tool_name = s[2:].strip()
+                assert tool_name in valid_tools, f"{fname}: unknown native tool '{tool_name}'"
+
+    # Ensure zero UTF-8 BOM in scripts
+    for script in (REPO / "scripts").iterdir():
+        if script.is_file():
+            assert not script.read_bytes().startswith(b"\xef\xbb\xbf"), f"BOM found in {script.name}"
+    print("[PASS] subagent-router + 2 native agents + AGENTS.md < 4 KB + zero BOM")
 
 
 def main() -> None:
