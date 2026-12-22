@@ -2,7 +2,7 @@
 
 [English](README.md) | **Español**
 
-Entorno de desarrollo mínimo, seguro y portable para **Google Antigravity (Desktop y CLI)**. Combina un núcleo siempre activo ultraligero (< 4 KB de reglas + hooks de seguridad y validación) con skills bajo demanda y servidores MCP apagados por defecto (**0 tokens MCP en reposo**).
+Entorno de desarrollo mínimo, seguro y portable para **Google Antigravity (Desktop y CLI)**. Combina un núcleo siempre activo ultraligero (< 4.5 KB de reglas + hooks de seguridad y validación) con skills bajo demanda y servidores MCP apagados por defecto (**0 tokens MCP en reposo**).
 
 > **Aviso de no afiliación:** Este proyecto es independiente y **no está afiliado, respaldado ni mantenido por Google LLC ni por Google Antigravity**.
 

@@ -2,7 +2,7 @@
 
 **English** | [Español](README.es.md)
 
-A minimal, secure, and portable development environment for **Google Antigravity (Desktop and CLI)**. It combines an ultralight always-on core (< 4 KB of engineering rules + safety and syntax hooks) with on-demand skills and MCP servers disabled by default (**0 MCP tokens at rest**).
+A minimal, secure, and portable development environment for **Google Antigravity (Desktop and CLI)**. It combines an ultralight always-on core (< 4.5 KB of engineering rules + safety and syntax hooks) with on-demand skills and MCP servers disabled by default (**0 MCP tokens at rest**).
 
 > **Non-affiliation notice:** This is an independent community project and is **not affiliated with, endorsed by, or maintained by Google LLC or Google Antigravity**.
 

@@ -328,7 +328,7 @@ def test_subagent_router_and_agents() -> None:
     for script in (REPO / "scripts").iterdir():
         if script.is_file():
             assert not script.read_bytes().startswith(b"\xef\xbb\xbf"), f"BOM found in {script.name}"
-    print("[PASS] subagent-router + 2 native agents + AGENTS.md < 4 KB + zero BOM")
+    print("[PASS] subagent-router + 2 native agents + AGENTS.md < 4.5 KB + zero BOM")
 
 
 def main() -> None:
