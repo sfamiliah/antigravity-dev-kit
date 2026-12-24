@@ -8,12 +8,30 @@ never creates __pycache__, and guards against infinite loops via continuationAct
 
 import ast
 import json
+import os
 import pathlib
 import shutil
 import subprocess
 import sys
+import tomllib
+import xml.etree.ElementTree as ET
 
-CHECKABLE_EXTS = {".py", ".json", ".sh", ".bash"}
+CHECKABLE_EXTS = {
+    ".py",
+    ".json",
+    ".toml",
+    ".xml",
+    ".sh",
+    ".bash",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".c",
+    ".h",
+}
 
 
 def emit(decision: str, reason: str | None = None) -> None:
@@ -24,13 +42,44 @@ def emit(decision: str, reason: str | None = None) -> None:
     sys.exit(0)
 
 
-def run_cmd(cmd: list[str], timeout: float = 2.0) -> tuple[int, str, str]:
+def run_cmd(cmd: list[str], timeout: float = 2.0, cwd: str | None = None) -> tuple[int, str, str]:
     """Run a read-only command safely with bounded timeout (never raises on timeout/OSError)."""
     try:
-        r = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(cmd, cwd=cwd, check=False, capture_output=True, text=True, timeout=timeout)
         return r.returncode, r.stdout, r.stderr
     except (OSError, subprocess.TimeoutExpired):
         return 0, "", ""
+
+
+def find_local_bin(start_dir: pathlib.Path, stop_dir: pathlib.Path, name: str) -> pathlib.Path | None:
+    """Locate a project-local node_modules/.bin binary walking up to stop_dir."""
+    names = [f"{name}.cmd", name] if os.name == "nt" else [name]
+    cur = start_dir
+    for _ in range(12):
+        for n in names:
+            cand = cur / "node_modules" / ".bin" / n
+            if cand.is_file():
+                return cand
+        if cur == stop_dir or cur == cur.parent:
+            break
+        cur = cur.parent
+    return None
+
+
+def is_42_project(file_path: pathlib.Path, stop_dir: pathlib.Path) -> bool:
+    """Return True when file_path belongs to a 42 project (avoids false positives elsewhere)."""
+    for part in file_path.parts:
+        low = part.lower()
+        if low == "42" or low.startswith(("42-", "42_")):
+            return True
+    cur = file_path.parent
+    for _ in range(10):
+        if (cur / ".norminette").exists() or (cur / ".42").exists():
+            return True
+        if cur == stop_dir or cur == cur.parent:
+            break
+        cur = cur.parent
+    return False
 
 
 def find_dev_mode_root(cwd: pathlib.Path) -> pathlib.Path | None:
@@ -72,6 +121,8 @@ def check_files(files: list[pathlib.Path], root: pathlib.Path) -> list[str]:
     """Run fast, read-only syntax and batched lint checks without mutating disk."""
     issues: list[str] = []
     valid_py: list[pathlib.Path] = []
+    js_ts_files: list[pathlib.Path] = []
+    c_42_files: list[pathlib.Path] = []
 
     for path in files:
         if len(issues) >= 8:
@@ -92,16 +143,69 @@ def check_files(files: list[pathlib.Path], root: pathlib.Path) -> list[str]:
                 json.loads(path.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError) as exc:
                 issues.append(f"{rel}: JSON inválido ({exc})")
+        elif ext == ".toml":
+            try:
+                tomllib.loads(path.read_text(encoding="utf-8"))
+            except (tomllib.TOMLDecodeError, OSError) as exc:
+                issues.append(f"{rel}: TOML inválido ({exc})")
+        elif ext == ".xml":
+            try:
+                ET.fromstring(path.read_text(encoding="utf-8"))
+            except (ET.ParseError, OSError) as exc:
+                issues.append(f"{rel}: XML inválido ({exc})")
         elif ext in {".sh", ".bash"} and shutil.which("bash"):
             rc, stdout, stderr = run_cmd(["bash", "-n", str(path)], timeout=1.5)
             if rc != 0:
                 issues.append(f"{rel} (bash -n): {(stderr or stdout).strip()}")
+        elif ext in {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}:
+            js_ts_files.append(path)
+        elif ext in {".c", ".h"} and is_42_project(path, root):
+            c_42_files.append(path)
 
     if valid_py and len(issues) < 8 and shutil.which("ruff"):
         rc, stdout, _ = run_cmd(["ruff", "check", "--no-fix", "--quiet", *[str(p) for p in valid_py]], timeout=2.5)
         if rc != 0 and stdout.strip():
             for line in stdout.strip().splitlines():
                 issues.append(f"ruff: {line}")
+                if len(issues) >= 8:
+                    break
+
+    if js_ts_files and len(issues) < 8:
+        biome = find_local_bin(js_ts_files[0].parent, root, "biome")
+        if biome:
+            rc, stdout, stderr = run_cmd(
+                [str(biome), "check", "--no-errors-on-unmatched", *[str(p) for p in js_ts_files]],
+                timeout=2.5,
+                cwd=str(root),
+            )
+            if rc != 0:
+                for line in (stdout + "\n" + stderr).splitlines():
+                    if line.strip():
+                        issues.append(f"biome: {line.strip()}")
+                        if len(issues) >= 8:
+                            break
+        else:
+            eslint = find_local_bin(js_ts_files[0].parent, root, "eslint")
+            if eslint:
+                rc, stdout, stderr = run_cmd(
+                    [str(eslint), "--no-warn-ignored", *[str(p) for p in js_ts_files]],
+                    timeout=2.5,
+                    cwd=str(root),
+                )
+                if rc != 0:
+                    for line in (stdout + "\n" + stderr).splitlines():
+                        if line.strip():
+                            issues.append(f"eslint: {line.strip()}")
+                            if len(issues) >= 8:
+                                break
+
+    if c_42_files and len(issues) < 8 and shutil.which("norminette"):
+        rc, stdout, stderr = run_cmd(["norminette", *[str(p) for p in c_42_files]], timeout=2.5)
+        if rc != 0:
+            raw_lines = [ln.strip() for ln in (stdout + "\n" + stderr).splitlines() if ln.strip()]
+            err_lines = [ln for ln in raw_lines if "Error:" in ln] or raw_lines
+            for line in err_lines:
+                issues.append(f"norminette: {line}")
                 if len(issues) >= 8:
                     break
 

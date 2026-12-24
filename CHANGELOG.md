@@ -2,6 +2,29 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.4.0] - 2026-12-24
+
+### Añadido
+- **Diagnóstico y ergonomía en 1 comando (`scripts/kit-doctor.py` y `agy-profiles.sh`/`.ps1`):**
+  - `kit-doctor.py` (`agy-doctor`): valida sincronización de los 4 plugins propios, MCPs apagados en reposo, manifiesto y permisos `0600`, `agy plugin validate`, versiones/digest en `dependencies.lock.json`, frescura de la caché OSV offline (`<= 14d`) y `test-kit.py`.
+  - Helpers `agy-devmode [on|off|status]` (gestiona `.agy-dev-mode` registrándolo en `.git/info/exclude`), `agy-mcp [c7|cbm] [on|off|status]`, `agy-stats [N]` y `agy-study`.
+- **Telemetría offline a 0 tokens (`scripts/kit-metrics.py`):**
+  - Analiza `~/.gemini/antigravity/brain/*/.system_generated/logs/transcript.jsonl` sin exponer prompts ni código: turnos, compactaciones (`CHECKPOINT`), `cache_hit_pct`, distribución de modelos, delegaciones `invoke_subagent`, disparos reales de hooks, cancelaciones, tasa de verde a la primera, mediana *turns-to-green* y skills usadas vs sin uso.
+- **Hooks multi-stack (`core-guardrails` `v1.6.0`):**
+  - `post-edit-check.py` y `dev-flow-gate.py`: validación stdlib para `.toml` (`tomllib`) y `.xml` (`xml.etree.ElementTree`), lint en batch de `.ts/.tsx/.js/.jsx/.mjs/.cjs` (`biome`/`eslint` local) en `dev-flow-gate.py`, y `norminette` condicional solo en proyectos 42.
+- **Anti-*reward hacking* en `review-diff` (`plugins/core-dev-skills/skills/review-diff/scripts/diff_integrity.py`):**
+  - Detecta de forma determinista `test_disabled`, `assertions_reduced`, `silent_error` (`except ...: pass`, `catch (...) {}`, `|| true` en shell/CI) y `lint_suppressed` sobre `git diff`.
+- **Detección de subagentes (`subagent-router` + `model-advisor.py`):**
+  - Añadida la sección `## 0. Cuándo delegar vs resolver directo` en `subagent-router` (0 bytes extra en `AGENTS.md`).
+  - Añadido aviso discreto a 0 tokens en `model-advisor.py` (`PARALLEL_TASK_RE`) para trabajo paralelo o amplio (solo sugiere, nunca auto-lanza).
+- **Modo tutor anti-spoiler y repaso espaciado (`core-dev-skills` `v2.5.0`):**
+  - Nueva skill bajo demanda `tutor-mode` (escalera anti-spoiler de 4 niveles + protocolo *cold transfer*) y CLI `study_srs.py` (Leitner `1d/3d/7d/21d` con escritura atómica).
+- **Logos SVG minimalistas (`assets/logo.svg`):** añadidos en `core-guardrails`, `core-dev-skills`, `c7-docs` y `cbm-graph` para pasar `agy plugin validate --strict` sin avisos de icono genérico.
+- **`scripts/test-kit.py`:** ampliada la suite a `10/10` bloques (`kit-doctor`, `kit-metrics`, multi-stack en hooks, `PARALLEL_TASK_RE`, `diff_integrity` y `tutor-mode`/`study_srs`).
+
+### Cambiado
+- **Caché OSV unificada:** `scripts/update-osv-db.sh` y `security-review/SKILL.md` usan ahora `${AGY_OSV_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}}` por defecto.
+
 ## [1.3.3] - 2026-12-22
 
 ### Añadido

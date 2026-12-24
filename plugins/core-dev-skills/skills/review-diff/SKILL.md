@@ -11,7 +11,7 @@ description: >-
 Inspecciona los cambios pendientes en el repositorio actual y entrega una auditoría concisa orientada a simplicidad y rigor antes de hacer commit.
 
 ## Protocolo
-1. Ejecuta `git status -sb` y revisa el diff real (`git diff --staged` y `git diff`; si no hay cambios locales, pregunta qué rango de commits revisar).
+1. Ejecuta `git status -sb` y revisa el diff real (`git diff --staged` y `git diff`; si no hay cambios locales, pregunta qué rango de commits revisar). Ejecuta también [scripts/diff_integrity.py](./scripts/diff_integrity.py) (`python3 <ruta_a_esta_skill>/scripts/diff_integrity.py`, añadiendo `--staged` o `--ref <rango>` según corresponda) para detectar automáticamente señales de *reward hacking* (tests desactivados, caída de aserciones, errores silenciados o supresores nuevos).
 2. Evalúa estrictamente cinco ejes:
    - **Alcance quirúrgico:** cambios no relacionados con el objetivo, formateo accidental o ruido.
    - **Simplicidad / YAGNI:** abstracciones prematuras, helpers de un solo uso, dependencias o código muerto innecesario.

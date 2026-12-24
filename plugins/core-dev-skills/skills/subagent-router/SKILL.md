@@ -10,6 +10,20 @@ description: >-
 
 Selecciona el subagente y `Model` tier exactos antes de invocar `invoke_subagent`. Objetivo: ajuste exacto a la tarea (ni quedarse corto ni sobredimensionar) con mínimo privilegio en herramientas y mínimo coste en reposo.
 
+## 0. Cuándo delegar vs resolver directo
+
+**Delegar solo si se cumple >= 1 señal:**
+- Exploración incierta de `> 5` archivos que contaminaría el contexto padre → `research` (`flash`).
+- `>= 2` subtareas independientes sin archivos compartidos ejecutables en paralelo → `invoke_subagent` en paralelo.
+- Logs, diffs o salidas largas que solo necesitas resumidas → `research` (`flash`).
+- Revisión independiente de seguridad/bugs o simplificación post-tests → `research` (`pro`) o `code-simplifier` (`inherit`).
+
+**No delegar (resolver en sesión padre):**
+- Cambios acoplados en `<= 3` archivos.
+- Tareas triviales (1–2 lecturas directas o pregunta breve).
+- Tareas que dependen del estado conversacional fino o escrituras compartidas.
+- Sesión en **Orchestrator** (`2.4`/`8.1`) o en **modo estudio/tutor**.
+
 ## 1. Catálogo activo de subagentes
 
 | `TypeName` | `Model` explícito | Privilegios | Rol principal |

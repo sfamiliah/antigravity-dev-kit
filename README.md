@@ -12,11 +12,11 @@ A minimal, secure, and portable development environment for **Google Antigravity
 
 | Plugin / Folder | Loading | Purpose |
 | :--- | :--- | :--- |
-| **`plugins/core-guardrails`** | Always on | Core engineering rules (`AGENTS.md`, ~4 KB), unified `PreToolUse` (`safety-gate.py`), read-only `PostToolUse` (`post-edit-check.py`), 0-token `PreInvocation` model advisor (`model-advisor.py`), and opt-in `Stop` gate (`dev-flow-gate.py`, active only with `.agy-dev-mode`). |
-| **`plugins/core-dev-skills`** | On demand | First-party skills & subagents: `subagent-router` + 2 execution subagents (`fast-executor`, `dev-specialist`; pairs with built-in read-only `research` and optional `code-simplifier`), `dev-flow` (full development & autonomous mode), `security-review` (OWASP + offline `gitleaks`/`osv-scanner`/`ruff`), `web-launch-audit` (Spain/EU pre-launch audit + `prelaunch_check.py`), `review-diff` (YAGNI pre-commit diff audit), and `evolve-skill` (evidence-gated skill refinement). |
+| **`plugins/core-guardrails`** | Always on | Core engineering rules (`AGENTS.md`, ~4 KB), unified `PreToolUse` (`safety-gate.py`), read-only multi-stack `PostToolUse` (`post-edit-check.py`: Python/JSON/TOML/XML/Bash/JS-TS and 42-only `norminette`), 0-token `PreInvocation` model/subagent advisor (`model-advisor.py`), and opt-in multi-stack `Stop` gate (`dev-flow-gate.py`, active only with `.agy-dev-mode`). |
+| **`plugins/core-dev-skills`** | On demand | First-party skills & subagents: `subagent-router` (including when to delegate vs solve directly) + 2 execution subagents (`fast-executor`, `dev-specialist`; pairs with built-in read-only `research` and optional `code-simplifier`), `dev-flow` (full development & autonomous mode), `security-review` (OWASP + offline `gitleaks`/`osv-scanner`/`ruff`), `web-launch-audit` (Spain/EU pre-launch audit + `prelaunch_check.py`), `review-diff` (YAGNI pre-commit diff audit + `diff_integrity.py` anti-reward-hacking check), `tutor-mode` (anti-spoiler study mode + `study_srs.py` Leitner SRS), and `evolve-skill` (evidence-gated skill refinement). |
 | **`plugins/c7-docs`** | Disabled (`disabled: true`) | Streamable HTTP MCP for Context7 (version-specific library docs; bring your own `CONTEXT7_API_KEY` in the UI). |
 | **`plugins/cbm-graph`** | Disabled (`disabled: true`) | Local MCP for `codebase-memory-mcp` (only for monorepos >10,000 files; no invasive hooks). |
-| **`scripts/`** | Manual | Idempotent installer/uninstaller (`install.py`), offline self-test suite (`test-kit.py`), CLI model profile aliases (`agy-profiles.sh` / `.ps1`), air-gapped Docker wrapper for `repomix`, and offline OSV DB updater. |
+| **`scripts/`** | Manual | Idempotent installer/uninstaller (`install.py`), one-command health check (`kit-doctor.py`), 0-token offline telemetry (`kit-metrics.py`), offline self-test suite (`test-kit.py`), CLI profiles & helpers (`agy-profiles.sh` / `.ps1`: `agy-doctor`, `agy-stats`, `agy-devmode`, `agy-mcp`, `agy-study`), air-gapped Docker wrapper for `repomix`, and offline OSV DB updater. |
 | **`docs/model-routing.md`** | Reference | Model selection guide and routing matrix (37 task types, in Spanish). |
 | **`docs/autonomous-and-mobile.md`** | Reference | Autonomous mode (`/goal` + `dev-flow` + `.agy-dev-mode`) and mobile Remote Control setup guide (in Spanish). |
 
@@ -70,7 +70,7 @@ python3 scripts/test-kit.py
 *(Run `agy plugin validate --strict ~/.gemini/config/plugins/cbm-graph` once the optional `codebase-memory-mcp` binary is installed on your `PATH`.)*
 Then open an Antigravity session and ask the agent to run `echo __SAFETY_GATE_CANARY__`. It must respond with `tool call denied by pre-tool hook`.
 
-**Optional — CLI model aliases:**
+**Optional — CLI aliases and helpers:**
 - Linux / macOS (`~/.bashrc` or `~/.zshrc`):
   ```bash
   source "/path/to/repo/scripts/agy-profiles.sh"
@@ -79,6 +79,15 @@ Then open an Antigravity session and ask the agent to run `echo __SAFETY_GATE_CA
   ```powershell
   . "C:\path\to\repo\scripts\agy-profiles.ps1"
   ```
+
+Daily usage examples once loaded:
+```bash
+agy-doctor                  # Verify sync, idle MCPs, validate, lockfile, and OSV cache
+agy-stats 30                # 0-token offline telemetry across your last 30 sessions
+agy-devmode on              # Enable .agy-dev-mode in the current repo (excluded in .git/info/exclude)
+agy-mcp c7 on && agy-mcp c7 off  # Toggle on-demand MCPs in one command
+agy-study due               # Show Leitner spaced-repetition cards due today
+```
 
 ---
 

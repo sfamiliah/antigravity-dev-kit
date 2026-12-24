@@ -39,6 +39,15 @@ MEDIUM_CODE_RE = re.compile(
     re.IGNORECASE,
 )
 
+PARALLEL_TASK_RE = re.compile(
+    r"(?:"
+    r"en\s+paralelo|in\s+parallel|fan[\s-]out|"
+    r"m[úu]ltiples\s+m[óo]dulos|varios\s+servicios|frontend\s+y\s+backend|"
+    r"subtareas\s+independientes|audita\s+toda\b|audita\s+todo\s+el\s+repo"
+    r")",
+    re.IGNORECASE,
+)
+
 
 def emit_empty() -> None:
     sys.stdout.write("{}\n")
@@ -104,6 +113,13 @@ def advise(model_name: str, prompt: str) -> str | None:
             "💡 **Modelo:** Tarea ligera detectada en `"
             + model_name
             + "`. Para ahorrar cuota basta con **Gemini Helium (Low/Medium)** o **Neon (Low)**."
+        )
+
+    # 4. Hint for clearly parallel / wide-scope tasks (never auto-spawns)
+    if PARALLEL_TASK_RE.search(text):
+        return (
+            "💡 **Subagentes:** Trabajo paralelo o amplio detectado; considera "
+            "`subagent-router` + `invoke_subagent` para aislar contexto (solo sugerencia)."
         )
 
     return None

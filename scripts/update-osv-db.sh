@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Actualiza las bases de datos offline de osv-scanner (npm, PyPI y Maven) en $AGY_OSV_CACHE.
+# Actualiza las bases de datos offline de osv-scanner (npm, PyPI y Maven) en $AGY_OSV_CACHE (o ~/.cache).
 set -euo pipefail
-CACHE_DIR="${AGY_OSV_CACHE:-$HOME/.antigravity-ops/cache}"
+CACHE_DIR="${AGY_OSV_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}}"
 TMP_SEED="$(mktemp -d)"
 trap 'rm -rf "$TMP_SEED"' EXIT
 printf 'requests==2.32.3\n' > "$TMP_SEED/requirements.txt"

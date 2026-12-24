@@ -8,6 +8,8 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import tomllib
+import xml.etree.ElementTree as ET
 
 MAX_CHARS = 1500
 
@@ -43,6 +45,22 @@ def find_local_bin(file_path: pathlib.Path, stop_dir: pathlib.Path, name: str) -
     return None
 
 
+def is_42_project(file_path: pathlib.Path, stop_dir: pathlib.Path) -> bool:
+    """Return True when file_path belongs to a 42 project (avoids false positives elsewhere)."""
+    for part in file_path.parts:
+        low = part.lower()
+        if low == "42" or low.startswith(("42-", "42_")):
+            return True
+    cur = file_path.parent
+    for _ in range(10):
+        if (cur / ".norminette").exists() or (cur / ".42").exists():
+            return True
+        if cur == stop_dir or cur == cur.parent:
+            break
+        cur = cur.parent
+    return False
+
+
 def check_file(p: pathlib.Path, cwd: pathlib.Path) -> str | None:
     """Validate syntax/lint of an edited file without modifying it."""
     ext = p.suffix.lower()
@@ -51,6 +69,24 @@ def check_file(p: pathlib.Path, cwd: pathlib.Path) -> str | None:
             json.loads(p.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             return f"JSON inválido en {p.name}: {exc}"
+        return None
+    if ext == ".toml":
+        try:
+            tomllib.loads(p.read_text(encoding="utf-8"))
+        except (OSError, tomllib.TOMLDecodeError) as exc:
+            return f"TOML inválido en {p.name}: {exc}"
+        return None
+    if ext == ".xml":
+        try:
+            ET.fromstring(p.read_text(encoding="utf-8"))
+        except (OSError, ET.ParseError) as exc:
+            return f"XML inválido en {p.name}: {exc}"
+        return None
+    if ext in {".c", ".h"}:
+        if is_42_project(p, cwd) and shutil.which("norminette"):
+            rc, out = run_cmd(["norminette", str(p)], timeout=2.5)
+            if rc != 0 and out:
+                return f"Norminette detectó incidencias en {p.name}:\n{out}"
         return None
     if ext == ".py":
         try:

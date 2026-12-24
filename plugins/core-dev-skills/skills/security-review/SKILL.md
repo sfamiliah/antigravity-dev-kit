@@ -25,7 +25,7 @@ Ejecuta estas comprobaciones locales sin red antes de revisar manualmente el dif
    *(En repos git, también `gitleaks git --no-banner --redact -v` si sospechas historial afectado.)*
 2. **Vulnerabilidades de dependencias SCA offline (`osv-scanner`):**
    ```bash
-   XDG_CACHE_HOME="${AGY_OSV_CACHE:-$HOME/.antigravity-ops/cache}" osv-scanner scan source --offline --offline-vulnerabilities -r .
+   XDG_CACHE_HOME="${AGY_OSV_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}}" osv-scanner scan source --offline --offline-vulnerabilities -r .
    ```
    *(Si el ecosistema no está en la caché local o la BD tiene > 30 días, avisa al usuario para refrescar con `scripts/update-osv-db.sh`.)*
 3. **Reglas de seguridad Python (`ruff`, solo si hay archivos `.py`):**

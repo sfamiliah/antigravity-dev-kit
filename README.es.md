@@ -12,11 +12,11 @@ Entorno de desarrollo mínimo, seguro y portable para **Google Antigravity (Desk
 
 | Plugin / Carpeta | Carga | Qué aporta |
 | :--- | :--- | :--- |
-| **`plugins/core-guardrails`** | Siempre activo | Reglas base (`AGENTS.md`, ~4 KB), `PreToolUse` unificado (`safety-gate.py`), `PostToolUse` solo lectura (`post-edit-check.py`), asesor de modelo `PreInvocation` sin coste de tokens (`model-advisor.py`) y gate `Stop` opt-in (`dev-flow-gate.py`, solo con `.agy-dev-mode`). |
-| **`plugins/core-dev-skills`** | Bajo demanda | Skills y subagentes propios: `subagent-router` + 2 subagentes de ejecución (`fast-executor`, `dev-specialist`; combina con `research` nativo solo lectura y `code-simplifier` opcional), `dev-flow` (modo desarrollo completo y autónomo), `security-review` (auditoría OWASP + `gitleaks`/`osv-scanner`/`ruff` offline), `web-launch-audit` (auditoría pre-lanzamiento España/UE + `prelaunch_check.py`), `review-diff` (auditoría pre-commit YAGNI) y `evolve-skill` (evolución de skills gateada por evidencia). |
+| **`plugins/core-guardrails`** | Siempre activo | Reglas base (`AGENTS.md`, ~4 KB), `PreToolUse` unificado (`safety-gate.py`), `PostToolUse` solo lectura multi-stack (`post-edit-check.py`: Python/JSON/TOML/XML/Bash/JS-TS y `norminette` solo en 42), asesor `PreInvocation` de modelo/subagentes sin coste de tokens (`model-advisor.py`) y gate `Stop` opt-in multi-stack (`dev-flow-gate.py`, solo con `.agy-dev-mode`). |
+| **`plugins/core-dev-skills`** | Bajo demanda | Skills y subagentes propios: `subagent-router` (incluye cuándo delegar vs resolver directo) + 2 subagentes de ejecución (`fast-executor`, `dev-specialist`; combina con `research` nativo solo lectura y `code-simplifier` opcional), `dev-flow` (modo desarrollo completo y autónomo), `security-review` (auditoría OWASP + `gitleaks`/`osv-scanner`/`ruff` offline), `web-launch-audit` (auditoría pre-lanzamiento España/UE + `prelaunch_check.py`), `review-diff` (auditoría pre-commit YAGNI + `diff_integrity.py` anti-*reward hacking*), `tutor-mode` (modo estudio anti-spoiler + `study_srs.py` Leitner) y `evolve-skill` (evolución de skills gateada por evidencia). |
 | **`plugins/c7-docs`** | Apagado (`disabled: true`) | MCP Streamable HTTP para Context7 (docs actualizadas por versión; cada usuario introduce su propia `CONTEXT7_API_KEY` en la UI). |
 | **`plugins/cbm-graph`** | Apagado (`disabled: true`) | MCP local para `codebase-memory-mcp` (solo para monorepos >10.000 archivos; sin hooks invasivos). |
-| **`scripts/`** | Manual | Instalador/desinstalador idempotente (`install.py`), suite de auto-tests offline (`test-kit.py`), alias CLI (`agy-profiles.sh` / `.ps1`), wrapper Docker sin red para `repomix` y actualizador offline de OSV. |
+| **`scripts/`** | Manual | Instalador/desinstalador idempotente (`install.py`), diagnóstico en 1 comando (`kit-doctor.py`), telemetría offline a 0 tokens (`kit-metrics.py`), suite de auto-tests offline (`test-kit.py`), alias y helpers CLI (`agy-profiles.sh` / `.ps1`: `agy-doctor`, `agy-stats`, `agy-devmode`, `agy-mcp`, `agy-study`), wrapper Docker sin red para `repomix` y actualizador offline de OSV. |
 | **`docs/model-routing.md`** | Referencia | Guía de selección de modelo y matriz completa de enrutado (37 tipos de tarea). |
 | **`docs/autonomous-and-mobile.md`** | Referencia | Guía de modo autónomo (`/goal` + `dev-flow` + `.agy-dev-mode`) y control desde el móvil (Remote Control). |
 
@@ -72,7 +72,7 @@ python3 scripts/test-kit.py
 *(Usa `agy plugin validate --strict ~/.gemini/config/plugins/cbm-graph` cuando tengas instalado el binario opcional `codebase-memory-mcp` en tu `PATH`.)*
 Después, abre una sesión de Antigravity y pide al agente ejecutar `echo __SAFETY_GATE_CANARY__`. Debe responder `tool call denied by pre-tool hook`.
 
-**Opcional — alias de terminal:**
+**Opcional — alias y helpers de terminal:**
 - Linux/macOS (`~/.bashrc` o `~/.zshrc`):
   ```bash
   source "/ruta/al/repo/scripts/agy-profiles.sh"
@@ -81,6 +81,15 @@ Después, abre una sesión de Antigravity y pide al agente ejecutar `echo __SAFE
   ```powershell
   . "C:\ruta\al\repo\scripts\agy-profiles.ps1"
   ```
+
+Ejemplos de uso diario tras cargar los helpers:
+```bash
+agy-doctor                  # Verifica sync, MCPs apagados, validate, lockfile y caché OSV
+agy-stats 30                # Telemetría offline (0 tokens) de tus últimas 30 sesiones
+agy-devmode on              # Activa .agy-dev-mode en el repo actual (oculto en .git/info/exclude)
+agy-mcp c7 on && agy-mcp c7 off  # Enciende/apaga MCPs bajo demanda en 1 segundo
+agy-study due               # Muestra tus fichas Leitner pendientes hoy
+```
 
 ---
 

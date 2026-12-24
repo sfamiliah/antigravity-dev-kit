@@ -2,6 +2,7 @@
   "name": "cbm-graph",
   "displayName": "Codebase Memory Graph (On-Demand)",
   "version": "0.13.0",
+  "logo": "assets/logo.svg",
   "description": "Local AST/SQLite code graph MCP for large repos (>10k files, disabled by default).",
   "disabled": true
 }
