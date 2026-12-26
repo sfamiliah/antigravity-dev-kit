@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.4.1] - 2026-12-26
+
+### Corregido
+- **`core-guardrails` (`v1.6.1`):** emisión JSON ASCII-safe (`ensure_ascii=True`) en `model-advisor.py`, `post-edit-check.py`, `dev-flow-gate.py` y `safety-gate.py` para evitar `UnicodeEncodeError` en consolas Windows `cp1252`.
+- **`.github/workflows/ci.yml`:** añadidos `timeout-minutes: 5` y `PYTHONUTF8: "1"` en la matriz Linux/macOS/Windows.
+
 ## [1.4.0] - 2026-12-24
 
 ### Añadido

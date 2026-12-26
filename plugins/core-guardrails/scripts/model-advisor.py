@@ -65,7 +65,7 @@ def emit_advice(markdown: str) -> None:
             }
         ]
     }
-    sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
+    sys.stdout.write(json.dumps(out, ensure_ascii=True) + "\n")
     sys.exit(0)
 
 

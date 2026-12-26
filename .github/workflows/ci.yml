@@ -7,6 +7,9 @@ on:
 
 jobs:
   verify:
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:

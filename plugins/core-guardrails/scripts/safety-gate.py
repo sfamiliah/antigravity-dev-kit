@@ -111,7 +111,7 @@ def emit(decision: str, reason: str | None = None) -> None:
     out = {"decision": decision}
     if reason:
         out["reason"] = reason
-    sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
+    sys.stdout.write(json.dumps(out, ensure_ascii=True) + "\n")
     sys.exit(0)
 
 

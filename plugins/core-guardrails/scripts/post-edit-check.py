@@ -17,7 +17,7 @@ MAX_CHARS = 1500
 def emit(msg: str | None = None) -> None:
     """Emit optional overwriteResult and exit 0."""
     out = {"overwriteResult": msg[:MAX_CHARS]} if msg else {}
-    sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
+    sys.stdout.write(json.dumps(out, ensure_ascii=True) + "\n")
     sys.exit(0)
 
 
