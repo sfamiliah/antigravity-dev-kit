@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de este repositorio se documentan aquí siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [1.5.0] - 2026-12-26
+
+### Añadido
+- **`core-dev-skills` (`v2.6.0`):**
+  - Nueva skill bajo demanda `backend-perf`: checklist accionable de rendimiento y arquitectura backend (Gate 0 de medición `p95/p99`, SQL/$N+1$/índices, connection pooling y *keyset pagination*, caché con *single-flight*/*jitter*, payloads/headers mínimos, colas asíncronas idempotentes y resiliencia con timeouts/*rate limits*/*circuit breakers*).
+  - `dev-flow`: añadida revisión *Goldfish* en contexto fresco (`research (pro)` sobre spec + diff para detectar sesgo de confirmación y deriva spec↔código), enlace a `backend-perf` y plantilla compacta de **handoff entre sesiones**.
+  - `review-diff`: añadido filtro de eliminación estilo *Ponytail* (comprobar librería estándar/navegador/framework antes de escribir código nuevo) y registro de atajos/deuda deliberada.
+  - `web-launch-audit` (Gate 4): añadidos criterios de onboarding y conversión *self-serve* (*value-first*, registro en punto de compromiso y mínima fricción, con excepción explícita para apps con identidad obligatoria).
+- **`scripts/test-kit.py`:** añadido `test_backend_perf_and_core_skills()` (`11/11` bloques PASS, manteniendo `AGENTS.md < 4.5 KB`).
+
 ## [1.4.1] - 2026-12-26
 
 ### Corregido

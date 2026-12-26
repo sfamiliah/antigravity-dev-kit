@@ -41,14 +41,24 @@ Orquesta el ciclo completo de ingeniería del kit de principio a fin, indicando 
 - **Modelo recomendado:** `Neon (High)` o `Carbon (Medium)`.
 - Ejecuta en orden según aplique:
   1. Subagente `code-simplifier` (si está instalado) sobre el diff con tests en verde.
-  2. `review-diff` para verificar alcance quirúrgico y YAGNI.
-  3. `security-review` si hubo cambios en lógica, APIs, autenticación, manejo de archivos o dependencias.
-  4. `web-launch-audit` si el entregable es una web lista para producción.
+  2. **Revisión *Goldfish* (cambios grandes o arquitectura):** delega a `research` (`Model: pro`) en contexto fresco pasando únicamente la spec/plan + diff (sin historial de la conversación) para detectar sesgo de confirmación y deriva spec↔código.
+  3. `review-diff` para verificar alcance quirúrgico y YAGNI.
+  4. `backend-perf` si hubo cambios en consultas SQL, APIs calientes, caché o integraciones síncronas.
+  5. `security-review` si hubo cambios en lógica, APIs, autenticación, manejo de archivos o dependencias.
+  6. `web-launch-audit` si el entregable es una web lista para producción.
 
 ### Fase 5 — Cierre limpio y frontera humana
 - Elimina `.agy-dev-mode` si se creó solo para esta tarea.
 - Presenta un resumen conciso: archivos tocados, comandos verificados con resultado real y estado de `git status`.
 - **Frontera de seguridad:** `git push`, lectura de `.env` o limpieza de Docker siempre disparan `force_ask` vía `safety-gate.py`; en modo autónomo con Remote Control, el usuario recibe un aviso push en el móvil para aprobar con un toque.
+
+## Handoff entre sesiones
+Si la tarea es larga, el contexto se acerca a compactación o vas a cambiar de fase/modelo en una sesión limpia, emite un bloque compacto de traspaso (sin volcar historial):
+1. **Estado verificado:** qué tests/checks pasan ya y con qué comando.
+2. **Archivos tocados:** lista breve con el rol de cada cambio.
+3. **Decisiones cerradas:** compromisos ya tomados que no deben reabrirse.
+4. **Bloqueos / deuda deliberada:** riesgos abiertos o atajos temporales asumidos.
+5. **Siguiente paso exacto:** primera acción concreta para arrancar en frío.
 
 ## Modo autónomo (`/goal` + Remote Control móvil)
 Para trabajar sin supervisión continua:

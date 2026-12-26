@@ -34,6 +34,7 @@ Corrige cada hallazgo: `<title>` único (sin `Vite App`/`Home`/`Document`), `met
 
 ## Gate 4 — Contenido, UX y Conversión (aplicar solo si corresponde al producto)
 - Revisar textos clave con `stop-slop` (sin relleno ni promesas genéricas).
+- **Onboarding y conversión (productos *self-serve*):** entregar valor antes de pedir registro (demo/invitado/datos de ejemplo), pedir el registro en el punto de compromiso (guardar/exportar/compartir) y minimizar la fricción (OAuth/magic link sin formularios largos). *(Si la app maneja datos sensibles o identidad verificada obligatoria desde el segundo cero, marcar el registro diferido como `N/A` y centrar el foco en mínima fricción y CTAs claros.)*
 - Verificar datos reales de contacto, página «Sobre nosotros» y enlaces a redes sociales reales.
 - **Opcionales según tipo de producto** (marcar `N/A` si no aplica, no añadir ruido artificial): FAQs, chat/soporte, comparativa, newsletter, vídeo, botón compartir, barra de progreso/botón volver, changelog, sellos de pago.
 

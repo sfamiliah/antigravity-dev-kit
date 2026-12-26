@@ -1,7 +1,7 @@
 {
   "name": "core-dev-skills",
   "displayName": "Core Dev Skills",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "logo": "assets/logo.svg",
-  "description": "Audited development skills and routing subagents: subagent-router + 2 execution subagents (fast-executor, dev-specialist; pairs with built-in read-only research), dev-flow, offline security review, Spain/EU pre-launch web audit, YAGNI diff review with anti-reward-hacking check, anti-spoiler tutor mode with Leitner SRS, evidence-gated skill evolution, and optional pinned third-party skills."
+  "description": "Audited development skills and routing subagents: subagent-router + 2 execution subagents (fast-executor, dev-specialist; pairs with built-in read-only research), dev-flow (with Goldfish review and session handoff), backend-perf, offline security review, Spain/EU pre-launch web audit, YAGNI diff review with anti-reward-hacking check, anti-spoiler tutor mode with Leitner SRS, evidence-gated skill evolution, and optional pinned third-party skills."
 }

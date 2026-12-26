@@ -755,6 +755,31 @@ def test_tutor_mode_and_srs() -> None:
     print("[PASS] tutor-mode + study_srs.py (Leitner 1d/3d/7d/21d, atomic store)")
 
 
+def test_backend_perf_and_core_skills() -> None:
+    skills_root = REPO / "plugins/core-dev-skills/skills"
+    bp = skills_root / "backend-perf" / "SKILL.md"
+    df = skills_root / "dev-flow" / "SKILL.md"
+    rd = skills_root / "review-diff" / "SKILL.md"
+    wl = skills_root / "web-launch-audit" / "SKILL.md"
+
+    assert bp.is_file(), "backend-perf/SKILL.md missing"
+    bp_txt = bp.read_text(encoding="utf-8")
+    assert bp_txt.startswith("---\n") and "name: backend-perf" in bp_txt
+    for needle in ("p95 / p99", "keyset pagination", "cache stampede", "idempotentes", "Timeouts"):
+        assert needle in bp_txt, f"backend-perf missing '{needle}'"
+
+    df_txt = df.read_text(encoding="utf-8")
+    assert "Goldfish" in df_txt and "Handoff entre sesiones" in df_txt and "backend-perf" in df_txt
+
+    rd_txt = rd.read_text(encoding="utf-8")
+    assert "librería estándar" in rd_txt and "deuda deliberada" in rd_txt
+
+    wl_txt = wl.read_text(encoding="utf-8")
+    assert "punto de compromiso" in wl_txt and "self-serve" in wl_txt
+
+    print("[PASS] backend-perf + dev-flow (Goldfish/handoff) + review-diff + web-launch-audit")
+
+
 def main() -> None:
     test_safety_gate()
     test_post_edit_check()
@@ -766,6 +791,7 @@ def main() -> None:
     test_kit_metrics()
     test_diff_integrity()
     test_tutor_mode_and_srs()
+    test_backend_perf_and_core_skills()
 
 
 if __name__ == "__main__":
